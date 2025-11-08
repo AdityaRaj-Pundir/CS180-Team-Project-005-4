@@ -11,11 +11,16 @@ public class SeatReservation implements ReservationSystem, Runnable {
 
     public SeatReservation() {
         seats = new ArrayList<Integer>();
+
+        // Default seats
+        for (int i = 1; i <= 100; i++) {
+            seats.add(i);
+        }
     }
 
     @Override
-    public void mapSeats(File file, ArrayList<Integer> seats) {
-        try (var pw = new PrintWriter(new FileWriter(file))) {
+    public synchronized void mapSeats(File file, ArrayList<Integer> seats) {
+        try (var pw = new PrintWriter(new FileWriter(file, true))) {
             for (int seatNumber : seats) {
                 pw.printf("%d,0.0,false,false,None\n", seatNumber);
             }
@@ -33,6 +38,8 @@ public class SeatReservation implements ReservationSystem, Runnable {
 
     public void run() {
         var seatReservation = new SeatReservation();
+        File seatsFile = new File("src/Seats.txt");
+        seatReservation.mapSeats(seatsFile, this.seats);
 
         // To be replaced by GUI input later
         var scan = new Scanner(System.in);

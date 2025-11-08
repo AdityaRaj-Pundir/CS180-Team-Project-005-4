@@ -2,26 +2,30 @@ import java.io.*;
 import java.util.*;
 
 public interface ReservationSystem {
+    Object lock = new Object();
+
     // Checking if a seat is already reserved
     default boolean isReserved(File file, int seatNumber) {
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Read heading (SeatNumber,Price,Reserved,Open,User)
-            String line = bfr.readLine();
-            int rowNum = 0;
-            while (line != null) {
-                if (rowNum++ != 0) {
-                    String[] data = line.split(",");
-                    int seat = Integer.parseInt(data[0]);
-                    boolean open = Boolean.parseBoolean(data[2]);
-                    if (seatNumber == seat) {
-                        return open;
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Read heading (SeatNumber,Price,Reserved,Open,User)
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        int seat = Integer.parseInt(data[0]);
+                        boolean open = Boolean.parseBoolean(data[2]);
+                        if (seatNumber == seat) {
+                            return open;
+                        }
                     }
-                }
 
-                line = bfr.readLine();
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
 
         return false;
@@ -29,24 +33,27 @@ public interface ReservationSystem {
 
     // Get the username of the person that booked this seat
     default String getBooking(File file, int seatNumber) {
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Read heading (SeatNumber,Price,Reserved,Open,User)
-            String line = bfr.readLine();
-            int rowNum = 0;
-            while (line != null) {
-                if (rowNum++ != 0) {
-                    String[] data = line.split(",");
-                    int seat = Integer.parseInt(data[0]);
-                    String username = data[4];
-                    if (seatNumber == seat) {
-                        return username;
+        // Accessing shared resources (file)
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Read heading (SeatNumber,Price,Reserved,Open,User)
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        int seat = Integer.parseInt(data[0]);
+                        String username = data[4];
+                        if (seatNumber == seat) {
+                            return username;
+                        }
                     }
-                }
 
-                line = bfr.readLine();
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
 
         return "";
@@ -54,24 +61,26 @@ public interface ReservationSystem {
 
     // Get the price of a seat
     default double getPrice(File file, int seatNumber) {
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Read heading (SeatNumber,Price,Reserved,Open,User)
-            String line = bfr.readLine();
-            int rowNum = 0;
-            while (line != null) {
-                if (rowNum++ != 0) {
-                    String[] data = line.split(",");
-                    int seat = Integer.parseInt(data[0]);
-                    double price = Double.parseDouble(data[1]);
-                    if (seatNumber == seat) {
-                        return price;
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Read heading (SeatNumber,Price,Reserved,Open,User)
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        int seat = Integer.parseInt(data[0]);
+                        double price = Double.parseDouble(data[1]);
+                        if (seatNumber == seat) {
+                            return price;
+                        }
                     }
-                }
 
-                line = bfr.readLine();
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
 
         return -1;
@@ -79,24 +88,26 @@ public interface ReservationSystem {
 
     // Check if booking timeslot for a seat is open
     default boolean isOpen(File file, int seatNumber) {
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Read heading (SeatNumber,Price,Reserved,Open,User)
-            String line = bfr.readLine();
-            int rowNum = 0;
-            while (line != null) {
-                if (rowNum++ != 0) {
-                    String[] data = line.split(",");
-                    int seat = Integer.parseInt(data[0]);
-                    boolean open = Boolean.parseBoolean(data[3]);
-                    if (seatNumber == seat) {
-                        return open;
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Read heading (SeatNumber,Price,Reserved,Open,User)
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        int seat = Integer.parseInt(data[0]);
+                        boolean open = Boolean.parseBoolean(data[3]);
+                        if (seatNumber == seat) {
+                            return open;
+                        }
                     }
-                }
 
-                line = bfr.readLine();
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
 
         return false;
@@ -108,93 +119,100 @@ public interface ReservationSystem {
     // Set reserved/unreserved for a seat number
     default void setReserved(File file, int seatNumber, boolean reserved, String username) {
         var lines = new ArrayList<String>();
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Get header (SeatNumber,Price,Reserved,Open,User)
-            // Adding to new ArrayList so we can rewrite the rest of the data
-            String line = bfr.readLine();
-            while (line != null) {
-                lines.add(line);
-                line = bfr.readLine();
-            }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        }
 
-        // Overwriting
-        try (var pw = new PrintWriter(new FileWriter(file, false))) {
-            for (String line : lines) {
-                String[] data = line.split(",");
-                if (Integer.parseInt(data[0]) == seatNumber) {
-                    pw.printf("%s,%s,%s,%s,%s", data[0], data[1], reserved, data[3], username);
-                    continue;
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Get header (SeatNumber,Price,Reserved,Open,User)
+                // Adding to new ArrayList so we can rewrite the rest of the data
+                String line = bfr.readLine();
+                while (line != null) {
+                    lines.add(line);
+                    line = bfr.readLine();
                 }
-
-                pw.println(line);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
+
+            // Overwriting
+            try (var pw = new PrintWriter(new FileWriter(file, false))) {
+                for (String line : lines) {
+                    String[] data = line.split(",");
+                    if (Integer.parseInt(data[0]) == seatNumber) {
+                        pw.printf("%s,%s,%s,%s,%s", data[0], data[1], reserved, data[3], username);
+                        continue;
+                    }
+
+                    pw.println(line);
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
         }
     }
 
     // Set the booking timeslot for a seat open/closed
     default void setOpen(File file, int seatNumber, boolean open) {
         var lines = new ArrayList<String>();
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Get header (SeatNumber,Price,Reserved,Open,User)
-            // Adding to new ArrayList so we can rewrite the rest of the data
-            String line = bfr.readLine();
-            while (line != null) {
-                lines.add(line);
-                line = bfr.readLine();
-            }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        }
-
-        // Overwriting
-        try (var pw = new PrintWriter(new FileWriter(file, false))) {
-            for (String line : lines) {
-                String[] data = line.split(",");
-                if (Integer.parseInt(data[0]) == seatNumber) {
-                    pw.printf("%s,%s,%s,%s,%s", data[0], data[1], data[2], open, data[4]);
-                    continue;
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Get header (SeatNumber,Price,Reserved,Open,User)
+                // Adding to new ArrayList so we can rewrite the rest of the data
+                String line = bfr.readLine();
+                while (line != null) {
+                    lines.add(line);
+                    line = bfr.readLine();
                 }
-
-                pw.println(line);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
+
+            // Overwriting
+            try (var pw = new PrintWriter(new FileWriter(file, false))) {
+                for (String line : lines) {
+                    String[] data = line.split(",");
+                    if (Integer.parseInt(data[0]) == seatNumber) {
+                        pw.printf("%s,%s,%s,%s,%s", data[0], data[1], data[2], open, data[4]);
+                        continue;
+                    }
+
+                    pw.println(line);
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
         }
     }
 
     // Set the price of a seat
     default void setPrice(File file, int seatNumber, double price) {
         var lines = new ArrayList<String>();
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Get header (SeatNumber,Price,Reserved,Open,User)
-            // Adding to new ArrayList so we can rewrite the rest of the data
-            String line = bfr.readLine();
-            while (line != null) {
-                lines.add(line);
-                line = bfr.readLine();
-            }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        }
-
-        // Overwriting
-        try (var pw = new PrintWriter(new FileWriter(file, false))) {
-            for (String line : lines) {
-                String[] data = line.split(",");
-                if (Integer.parseInt(data[0]) == seatNumber) {
-                    pw.printf("%s,%s,%s,%s,%s", data[0], price, data[2], data[3], data[4]);
-                    continue;
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Get header (SeatNumber,Price,Reserved,Open,User)
+                // Adding to new ArrayList so we can rewrite the rest of the data
+                String line = bfr.readLine();
+                while (line != null) {
+                    lines.add(line);
+                    line = bfr.readLine();
                 }
-
-                pw.println(line);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
+
+            // Overwriting
+            try (var pw = new PrintWriter(new FileWriter(file, false))) {
+                for (String line : lines) {
+                    String[] data = line.split(",");
+                    if (Integer.parseInt(data[0]) == seatNumber) {
+                        pw.printf("%s,%s,%s,%s,%s", data[0], price, data[2], data[3], data[4]);
+                        continue;
+                    }
+
+                    pw.println(line);
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
         }
     }
 
@@ -210,10 +228,12 @@ public interface ReservationSystem {
             throw new RegistrationException("Invalid Password!");
         }
 
-        try (var pw = new PrintWriter(new FileWriter(file, true))) {
-            pw.printf("%s,%s,false\n", username, password);
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
+        synchronized (lock) {
+            try (var pw = new PrintWriter(new FileWriter(file, true))) {
+                pw.printf("%s,%s,false\n", username, password);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
         }
     }
 
@@ -226,22 +246,24 @@ public interface ReservationSystem {
             }
         }
 
-        try (var bfr = new BufferedReader(new FileReader("src/Users.txt"))) {
-            // Reading in header (User,Password)
-            String line = bfr.readLine();
-            int rowNum = 0;
-            while (line != null) {
-                if (rowNum++ != 0) {
-                    String[] data = line.split(",");
-                    if (data[0].equalsIgnoreCase(username)) {
-                        throw new RegistrationException("User already exists!");
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader("src/Users.txt"))) {
+                // Reading in header (User,Password)
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        if (data[0].equalsIgnoreCase(username)) {
+                            throw new RegistrationException("User already exists!");
+                        }
                     }
-                }
 
-                line = bfr.readLine();
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
 
         return true;
@@ -256,25 +278,27 @@ public interface ReservationSystem {
     // Logging in
     // Read file and find username and password combination, check if valid, return true if valid, false if not
     default boolean logIn(File file, String username, String password) {
-        try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Header <==> Username,Password,Admin
-            String line = bfr.readLine();
-            int rowNum = 0;
-            while (line != null) {
-                if (rowNum++ != 0) {
-                    String[] data = line.split(",");
-                    if (data[0].equalsIgnoreCase(username)) {
-                        if (data[1].equals(password)) {
-                            return true;
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Header <==> Username,Password,Admin
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        if (data[0].equalsIgnoreCase(username)) {
+                            if (data[1].equals(password)) {
+                                return true;
+                            }
                         }
                     }
+
+                    line = bfr.readLine();
                 }
 
-                line = bfr.readLine();
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
             }
-
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
 
         return false;
