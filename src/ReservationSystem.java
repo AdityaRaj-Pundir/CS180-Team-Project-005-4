@@ -7,14 +7,18 @@ public interface ReservationSystem {
         try (var bfr = new BufferedReader(new FileReader(file))) {
             // Read heading (SeatNumber,Price,Reserved,Open,User)
             String line = bfr.readLine();
+            int rowNum = 0;
             while (line != null) {
-                line = bfr.readLine();
-                String[] data = line.split(",");
-                int seat = Integer.parseInt(data[0]);
-                boolean open = Boolean.parseBoolean(data[2]);
-                if (seatNumber == seat) {
-                    return open;
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    int seat = Integer.parseInt(data[0]);
+                    boolean open = Boolean.parseBoolean(data[2]);
+                    if (seatNumber == seat) {
+                        return open;
+                    }
                 }
+
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -28,14 +32,18 @@ public interface ReservationSystem {
         try (var bfr = new BufferedReader(new FileReader(file))) {
             // Read heading (SeatNumber,Price,Reserved,Open,User)
             String line = bfr.readLine();
+            int rowNum = 0;
             while (line != null) {
-                line = bfr.readLine();
-                String[] data = line.split(",");
-                int seat = Integer.parseInt(data[0]);
-                String username = data[4];
-                if (seatNumber == seat) {
-                    return username;
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    int seat = Integer.parseInt(data[0]);
+                    String username = data[4];
+                    if (seatNumber == seat) {
+                        return username;
+                    }
                 }
+
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -49,14 +57,18 @@ public interface ReservationSystem {
         try (var bfr = new BufferedReader(new FileReader(file))) {
             // Read heading (SeatNumber,Price,Reserved,Open,User)
             String line = bfr.readLine();
+            int rowNum = 0;
             while (line != null) {
-                line = bfr.readLine();
-                String[] data = line.split(",");
-                int seat = Integer.parseInt(data[0]);
-                double price = Double.parseDouble(data[1]);
-                if (seatNumber == seat) {
-                    return price;
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    int seat = Integer.parseInt(data[0]);
+                    double price = Double.parseDouble(data[1]);
+                    if (seatNumber == seat) {
+                        return price;
+                    }
                 }
+
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -70,14 +82,18 @@ public interface ReservationSystem {
         try (var bfr = new BufferedReader(new FileReader(file))) {
             // Read heading (SeatNumber,Price,Reserved,Open,User)
             String line = bfr.readLine();
+            int rowNum = 0;
             while (line != null) {
-                line = bfr.readLine();
-                String[] data = line.split(",");
-                int seat = Integer.parseInt(data[0]);
-                boolean open = Boolean.parseBoolean(data[3]);
-                if (seatNumber == seat) {
-                    return open;
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    int seat = Integer.parseInt(data[0]);
+                    boolean open = Boolean.parseBoolean(data[3]);
+                    if (seatNumber == seat) {
+                        return open;
+                    }
                 }
+
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -96,10 +112,9 @@ public interface ReservationSystem {
             // Get header (SeatNumber,Price,Reserved,Open,User)
             // Adding to new ArrayList so we can rewrite the rest of the data
             String line = bfr.readLine();
-            lines.add(line);
             while (line != null) {
-                line = bfr.readLine();
                 lines.add(line);
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -128,10 +143,9 @@ public interface ReservationSystem {
             // Get header (SeatNumber,Price,Reserved,Open,User)
             // Adding to new ArrayList so we can rewrite the rest of the data
             String line = bfr.readLine();
-            lines.add(line);
             while (line != null) {
-                line = bfr.readLine();
                 lines.add(line);
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -160,10 +174,9 @@ public interface ReservationSystem {
             // Get header (SeatNumber,Price,Reserved,Open,User)
             // Adding to new ArrayList so we can rewrite the rest of the data
             String line = bfr.readLine();
-            lines.add(line);
             while (line != null) {
-                line = bfr.readLine();
                 lines.add(line);
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -198,7 +211,7 @@ public interface ReservationSystem {
         }
 
         try (var pw = new PrintWriter(new FileWriter(file, true))) {
-            pw.printf("%s,%s\n", username, password);
+            pw.printf("%s,%s,false\n", username, password);
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }
@@ -216,12 +229,16 @@ public interface ReservationSystem {
         try (var bfr = new BufferedReader(new FileReader("src/Users.txt"))) {
             // Reading in header (User,Password)
             String line = bfr.readLine();
+            int rowNum = 0;
             while (line != null) {
-                line = bfr.readLine();
-                String[] data = line.split(",");
-                if (data[0].equalsIgnoreCase(username)) {
-                    throw new RegistrationException("User already exists!");
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    if (data[0].equalsIgnoreCase(username)) {
+                        throw new RegistrationException("User already exists!");
+                    }
                 }
+
+                line = bfr.readLine();
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -240,16 +257,20 @@ public interface ReservationSystem {
     // Read file and find username and password combination, check if valid, return true if valid, false if not
     default boolean logIn(File file, String username, String password) {
         try (var bfr = new BufferedReader(new FileReader(file))) {
-            // Header <==> Username,Password
+            // Header <==> Username,Password,Admin
             String line = bfr.readLine();
+            int rowNum = 0;
             while (line != null) {
-                line = bfr.readLine();
-                String[] data = line.split(",");
-                if (data[0].equalsIgnoreCase(username)) {
-                    if (data[1].equals(password)) {
-                        return true;
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    if (data[0].equalsIgnoreCase(username)) {
+                        if (data[1].equals(password)) {
+                            return true;
+                        }
                     }
                 }
+
+                line = bfr.readLine();
             }
 
         } catch (IOException e) {

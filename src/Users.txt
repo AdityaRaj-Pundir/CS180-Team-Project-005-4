@@ -1,1 +1,2 @@
-Username,Password
+Username,Password,Admin
+Aditya,12345678,false
