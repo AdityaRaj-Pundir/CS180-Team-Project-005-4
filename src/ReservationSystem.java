@@ -87,7 +87,7 @@ public interface ReservationSystem {
     }
 
     // Map Seats
-    void mapSeats(File file, int[] seats);
+    void mapSeats(File file, ArrayList<Integer> seats);
 
     // Set reserved/unreserved for a seat number
     default void setReserved(File file, int seatNumber, boolean reserved, String username) {
