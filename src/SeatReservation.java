@@ -7,25 +7,16 @@ public class SeatReservation implements ReservationSystem, Runnable {
 
     public SeatReservation(ArrayList<Integer> seats) {
         this.seats = seats;
+        currentUser = "None";
     }
 
     public SeatReservation() {
         seats = new ArrayList<Integer>();
+        currentUser = "None";
 
         // Default seats
         for (int i = 1; i <= 100; i++) {
             seats.add(i);
-        }
-    }
-
-    @Override
-    public synchronized void mapSeats(File file, ArrayList<Integer> seats) {
-        try (var pw = new PrintWriter(new FileWriter(file, true))) {
-            for (int seatNumber : seats) {
-                pw.printf("%d,0.0,false,false,None\n", seatNumber);
-            }
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
         }
     }
 
@@ -37,15 +28,33 @@ public class SeatReservation implements ReservationSystem, Runnable {
     }
 
     public void run() {
-        var seatReservation = new SeatReservation();
         File seatsFile = new File("src/Seats.txt");
-        seatReservation.mapSeats(seatsFile, this.seats);
+        var seatReservation = new SeatReservation();
+
+        synchronized (lock) {
+            String fileContents = "";
+            try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
+                String line = bfr.readLine();
+                while (line != null) {
+                    fileContents += line;
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+
+            if (fileContents.equals("SeatNumber,Price,Reserved,Open,User")) {
+                ReservationSystem.mapSeats(seatsFile, this.seats);
+            }
+        }
 
         // To be replaced by GUI input later
         var scan = new Scanner(System.in);
         System.out.println("Log In (1)/Sign Up(2)?"); // I'll make this a dialog or something
         int ch = scan.nextInt(); // This will be a button return value when the GUI is figured out
         scan.nextLine();
+
+        boolean loggedIn = false;
 
         switch (ch) {
             case 1:
@@ -59,9 +68,10 @@ public class SeatReservation implements ReservationSystem, Runnable {
                     return;
                 }
 
+                currentUser = username;
                 System.out.println("Successfully logged in!");
-                System.out.printf("Welcome back, %s\n", username);
-                seatReservation.currentUser = username;
+                System.out.printf("Welcome back, %s!\n", currentUser);
+                loggedIn = true;
                 break;
             case 2:
                 System.out.println("Enter username:");
@@ -76,11 +86,54 @@ public class SeatReservation implements ReservationSystem, Runnable {
                     return;
                 }
 
+                currentUser = newUsername;
                 System.out.println("Signed Up successfully!");
-                System.out.printf("Welcome, %s\n", newUsername);
+                System.out.printf("Welcome, %s!\n", currentUser);
+
+                loggedIn = true;
                 break;
             default:
                 System.out.println("Invalid Input!");
         }
+
+        while (loggedIn) {
+            System.out.println("Enter seat number you wish to reserve (1-100) [Enter -1 to cancel]:");
+            int seatNumber = scan.nextInt();
+            scan.nextLine();
+
+            if (seatNumber == -1) {
+                currentUser = "None";
+                loggedIn = false;
+                break;
+            }
+
+            if (isOpen(seatsFile, seatNumber)) {
+                if (!isReserved(seatsFile, seatNumber)) {
+                    seatReservation.setReserved(seatsFile, seatNumber, true, currentUser);
+                } else {
+                    System.out.println("Sorry, that seat has already been reserved!");
+                }
+            } else {
+                System.out.println("Sorry, the booking timeslot for this seat is closed.");
+            }
+
+            int nextChoice;
+            do {
+                System.out.println("What next?\n1. Log Out\n2. Reserve another seat");
+                nextChoice = scan.nextInt();
+                scan.nextLine();
+
+                if (nextChoice != 1 && nextChoice != 2) {
+                    System.out.println("Invalid input!");
+                }
+
+            } while (nextChoice != 1 && nextChoice != 2);
+
+            if (nextChoice == 1) {
+                loggedIn = false;
+            }
+        }
+
+        System.out.println("Thanks for using the Seat Reserver!");
     }
 }

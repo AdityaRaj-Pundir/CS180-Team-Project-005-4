@@ -114,7 +114,15 @@ public interface ReservationSystem {
     }
 
     // Map Seats
-    void mapSeats(File file, ArrayList<Integer> seats);
+    static void mapSeats(File file, ArrayList<Integer> seats) {
+        try (var pw = new PrintWriter(new FileWriter(file, true))) {
+            for (int seatNumber : seats) {
+                pw.printf("%d,0.0,false,true,None\n", seatNumber);
+            }
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
 
     // Set reserved/unreserved for a seat number
     default void setReserved(File file, int seatNumber, boolean reserved, String username) {
@@ -135,14 +143,18 @@ public interface ReservationSystem {
 
             // Overwriting
             try (var pw = new PrintWriter(new FileWriter(file, false))) {
+                int rowNum = 0;
                 for (String line : lines) {
-                    String[] data = line.split(",");
-                    if (Integer.parseInt(data[0]) == seatNumber) {
-                        pw.printf("%s,%s,%s,%s,%s", data[0], data[1], reserved, data[3], username);
-                        continue;
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        if (Integer.parseInt(data[0]) == seatNumber) {
+                            pw.printf("%s,%s,%s,%s,%s\n", data[0], data[1], reserved, data[3], username);
+                        } else {
+                            pw.println(line);
+                        }
+                    } else {
+                        pw.println(line);
                     }
-
-                    pw.println(line);
                 }
             } catch (IOException e) {
                 System.out.println(e.getMessage());
@@ -168,14 +180,18 @@ public interface ReservationSystem {
 
             // Overwriting
             try (var pw = new PrintWriter(new FileWriter(file, false))) {
+                int rowNum = 0;
                 for (String line : lines) {
-                    String[] data = line.split(",");
-                    if (Integer.parseInt(data[0]) == seatNumber) {
-                        pw.printf("%s,%s,%s,%s,%s", data[0], data[1], data[2], open, data[4]);
-                        continue;
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        if (Integer.parseInt(data[0]) == seatNumber) {
+                            pw.printf("%s,%s,%s,%s,%s\n", data[0], data[1], data[2], open, data[4]);
+                        } else {
+                            pw.println(line);
+                        }
+                    } else {
+                        pw.println(line);
                     }
-
-                    pw.println(line);
                 }
             } catch (IOException e) {
                 System.out.println(e.getMessage());
@@ -201,14 +217,18 @@ public interface ReservationSystem {
 
             // Overwriting
             try (var pw = new PrintWriter(new FileWriter(file, false))) {
+                int rowNum = 0;
                 for (String line : lines) {
-                    String[] data = line.split(",");
-                    if (Integer.parseInt(data[0]) == seatNumber) {
-                        pw.printf("%s,%s,%s,%s,%s", data[0], price, data[2], data[3], data[4]);
-                        continue;
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        if (Integer.parseInt(data[0]) == seatNumber) {
+                            pw.printf("%s,%s,%s,%s,%s\n", data[0], price, data[2], data[3], data[4]);
+                        } else {
+                            pw.println(line);
+                        }
+                    } else {
+                        pw.println(line);
                     }
-
-                    pw.println(line);
                 }
             } catch (IOException e) {
                 System.out.println(e.getMessage());

@@ -141,7 +141,7 @@ public class InterfaceTests {
 
             String input = "1\nBlahaj\n123456789";
 
-            String expectedDatabaseOutput = "Username,Password,Admin\n";
+            String expectedDatabaseOutput = "Username,Password,Admin\nAditya,123456789,false";
             receiveInput(input);
             SeatReservation.main(new String[0]);
 
