@@ -113,23 +113,118 @@ public interface ReservationSystem {
         return false;
     }
 
+    default boolean isAdmin(File file, String username) {
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Read heading (Username,Password,Admin)
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        String user = data[0];
+                        boolean isAdmin = Boolean.parseBoolean(data[2]);
+                        if (user.equalsIgnoreCase(username)) {
+                            return isAdmin;
+                        }
+                    }
+
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        return false;
+    }
+
     // Map Seats
     static void mapSeats(File file, ArrayList<Integer> seats) {
         try (var pw = new PrintWriter(new FileWriter(file, true))) {
             for (int seatNumber : seats) {
-                pw.printf("%d,0.0,false,true,None\n", seatNumber);
+                pw.printf("%d,20.0,false,true,None\n", seatNumber);
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }
     }
 
+    default void printSeats(File file) {
+        try (var bfr = new BufferedReader(new FileReader(file))) {
+            // Header
+            String line = bfr.readLine();
+            int rowNum = 0;
+            while (line != null) {
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    System.out.println("\nSeats");
+                    System.out.println("------------------------");
+                    System.out.printf("Seat Number: %s\n", data[0]);
+                    System.out.printf("Price: %s\n", data[1]);
+                    System.out.printf("Reserved: %s\n", data[2]);
+                    System.out.printf("Open: %s\n", data[3]);
+                    System.out.printf("Reserved By: %s\n", data[4]);
+                }
+
+                line = bfr.readLine();
+            }
+
+            System.out.println("------------------------");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    default void printUsers(File file) {
+        try (var bfr = new BufferedReader(new FileReader(file))) {
+            // Header
+            String line = bfr.readLine();
+            int rowNum = 0;
+            System.out.println("\nUsers");
+            while (line != null) {
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+                    System.out.println("------------------------");
+                    System.out.printf("Username: %s\n", data[0]);
+                    System.out.printf("Admin: %s\n", data[2]);
+                    System.out.printf("Balance: %s\n", data[3]);
+                }
+
+                line = bfr.readLine();
+            }
+
+            System.out.println("------------------------");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     // Set reserved/unreserved for a seat number
-    default void setReserved(File file, int seatNumber, boolean reserved, String username) {
+    default void setReserved(File seatsFile, File usersFile, int seatNumber, boolean reserved, String username) {
         var lines = new ArrayList<String>();
+        var users = new ArrayList<String>();
 
         synchronized (lock) {
-            try (var bfr = new BufferedReader(new FileReader(file))) {
+            double balance = 0.0;
+            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        if (username.equalsIgnoreCase(data[0])) {
+                            balance = Double.parseDouble(data[3]);
+                        }
+                    }
+
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+
+            try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
                 // Get header (SeatNumber,Price,Reserved,Open,User)
                 // Adding to new ArrayList so we can rewrite the rest of the data
                 String line = bfr.readLine();
@@ -141,19 +236,57 @@ public interface ReservationSystem {
                 System.out.println(e.getMessage());
             }
 
+            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
+                // Get header (SeatNumber,Price,Reserved,Open,User)
+                // Adding to new ArrayList so we can rewrite the rest of the data
+                String line = bfr.readLine();
+                while (line != null) {
+                    users.add(line);
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+
             // Overwriting
-            try (var pw = new PrintWriter(new FileWriter(file, false))) {
+            double spent = 0.0;
+            try (var pw = new PrintWriter(new FileWriter(seatsFile, false))) {
                 int rowNum = 0;
                 for (String line : lines) {
                     if (rowNum++ != 0) {
                         String[] data = line.split(",");
                         if (Integer.parseInt(data[0]) == seatNumber) {
+                            spent = Double.parseDouble(data[1]);
+                            if (spent > balance) {
+                                System.out.println("Insufficient balance!");
+                                continue;
+                            }
+
+                            balance -= spent;
                             pw.printf("%s,%s,%s,%s,%s\n", data[0], data[1], reserved, data[3], username);
                         } else {
                             pw.println(line);
                         }
                     } else {
                         pw.println(line);
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+
+            try (var pw = new PrintWriter(new FileWriter(usersFile, false))) {
+                int rowNum = 0;
+                for (String user : users) {
+                    if (rowNum++ != 0) {
+                        String[] data = user.split(",");
+                        if (username.equalsIgnoreCase(data[0])) {
+                            pw.printf("%s,%s,%s,%f\n", data[0], data[1], data[2], balance);
+                        } else {
+                            pw.println(user);
+                        }
+                    } else {
+                        pw.println(user);
                     }
                 }
             } catch (IOException e) {
@@ -250,7 +383,7 @@ public interface ReservationSystem {
 
         synchronized (lock) {
             try (var pw = new PrintWriter(new FileWriter(file, true))) {
-                pw.printf("%s,%s,%b\n", username, password, admin);
+                pw.printf("%s,%s,%b,100.0\n", username, password, admin);
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             }

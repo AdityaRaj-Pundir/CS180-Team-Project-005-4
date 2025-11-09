@@ -29,6 +29,7 @@ public class SeatReservation implements ReservationSystem, Runnable {
 
     public void run() {
         File seatsFile = new File("src/Seats.txt");
+        File usersFile = new File("src/Users.txt");
         var seatReservation = new SeatReservation();
 
         synchronized (lock) {
@@ -102,41 +103,85 @@ public class SeatReservation implements ReservationSystem, Runnable {
                 System.out.println("Invalid Input!");
         }
 
-        while (loggedIn) {
-            System.out.println("Enter seat number you wish to reserve (1-100) [Enter -1 to cancel]:");
-            int seatNumber = scan.nextInt();
-            scan.nextLine();
-
-            if (seatNumber == -1) {
-                currentUser = "None";
-                loggedIn = false;
-                break;
-            }
-
-            if (isOpen(seatsFile, seatNumber)) {
-                if (!isReserved(seatsFile, seatNumber)) {
-                    seatReservation.setReserved(seatsFile, seatNumber, true, currentUser);
-                } else {
-                    System.out.println("Sorry, that seat has already been reserved!");
-                }
-            } else {
-                System.out.println("Sorry, the booking timeslot for this seat is closed.");
-            }
-
-            int nextChoice;
-            do {
-                System.out.println("What next?\n1. Log Out\n2. Reserve another seat");
-                nextChoice = scan.nextInt();
+        if (loggedIn && !isAdmin(usersFile, currentUser)) {
+            while (loggedIn) {
+                System.out.println("Enter seat number you wish to reserve (1-100) [Enter -1 to cancel]:");
+                int seatNumber = scan.nextInt();
                 scan.nextLine();
 
-                if (nextChoice != 1 && nextChoice != 2) {
-                    System.out.println("Invalid input!");
+                if (seatNumber == -1) {
+                    currentUser = "None";
+                    loggedIn = false;
+                    break;
                 }
 
-            } while (nextChoice != 1 && nextChoice != 2);
+                if (isOpen(seatsFile, seatNumber)) {
+                    if (!isReserved(seatsFile, seatNumber)) {
+                        seatReservation.setReserved(seatsFile, usersFile, seatNumber, true, currentUser);
+                    } else {
+                        System.out.println("Sorry, that seat has already been reserved!");
+                    }
+                } else {
+                    System.out.println("Sorry, the booking timeslot for this seat is closed.");
+                }
 
-            if (nextChoice == 1) {
-                loggedIn = false;
+                int nextChoice;
+                do {
+                    System.out.println("What next?\n1. Log Out\n2. Reserve another seat");
+                    nextChoice = scan.nextInt();
+                    scan.nextLine();
+
+                    if (nextChoice != 1 && nextChoice != 2) {
+                        System.out.println("Invalid input!");
+                    }
+
+                } while (nextChoice != 1 && nextChoice != 2);
+
+                if (nextChoice == 1) {
+                    loggedIn = false;
+                }
+            }
+        } else if (loggedIn && isAdmin(usersFile, currentUser)) {
+            while (loggedIn) {
+                int nextChoice;
+                do {
+                    System.out.println("What do you want to do?\n1. Log Out\n2. Reserve a seat\n3. See all seat bookings\n4. See all users");
+                    nextChoice = scan.nextInt();
+                    scan.nextLine();
+
+                    if (nextChoice+"".length() != 1 && !"1234".contains(nextChoice+"")) {
+                        System.out.println("Invalid input!");
+                    }
+
+                } while (nextChoice+"".length() != 1 && !"1234".contains(nextChoice+""));
+
+                if (nextChoice == 1) {
+                    loggedIn = false;
+                } else if (nextChoice == 2) {
+                    System.out.println("Enter seat number you wish to reserve (1-100) [Enter -1 to cancel]:");
+                    int seatNumber = scan.nextInt();
+                    scan.nextLine();
+
+                    if (seatNumber == -1) {
+                        currentUser = "None";
+                        loggedIn = false;
+                        break;
+                    }
+
+                    if (isOpen(seatsFile, seatNumber)) {
+                        if (!isReserved(seatsFile, seatNumber)) {
+                            seatReservation.setReserved(seatsFile, usersFile, seatNumber, true, currentUser);
+                        } else {
+                            System.out.println("Sorry, that seat has already been reserved!");
+                        }
+                    } else {
+                        System.out.println("Sorry, the booking timeslot for this seat is closed.");
+                    }
+                } else if (nextChoice == 3) {
+                    printSeats(seatsFile);
+                } else if (nextChoice == 4) {
+                    printUsers(usersFile);
+                }
             }
         }
 
