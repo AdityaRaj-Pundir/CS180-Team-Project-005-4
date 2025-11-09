@@ -1,7 +1,7 @@
 SeatNumber,Price,Reserved,Open,User
 1,0.0,false,true,None
 2,0.0,false,true,None
-3,0.0,false,true,None
+3,0.0,true,true,Loser
 4,0.0,true,true,Aditya
 5,0.0,true,true,Aditya
 6,0.0,false,true,None

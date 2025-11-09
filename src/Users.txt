@@ -1,2 +1,3 @@
 Username,Password,Admin
 Aditya,123456789,false
+Loser,LoserestLoser,true

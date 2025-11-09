@@ -241,7 +241,7 @@ public interface ReservationSystem {
 
     // User registration
     // Write into file using append
-    default void createUser(File file, String username, String password) throws RegistrationException {
+    default void createUser(File file, String username, String password, boolean admin) throws RegistrationException {
         if (!isValidUsername(username)) {
             throw new RegistrationException("Invalid Username!");
         } else if (!isValidPassword(password)) {
@@ -250,7 +250,7 @@ public interface ReservationSystem {
 
         synchronized (lock) {
             try (var pw = new PrintWriter(new FileWriter(file, true))) {
-                pw.printf("%s,%s,false\n", username, password);
+                pw.printf("%s,%s,%b\n", username, password, admin);
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             }

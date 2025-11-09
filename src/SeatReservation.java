@@ -78,9 +78,15 @@ public class SeatReservation implements ReservationSystem, Runnable {
                 String newUsername = scan.nextLine();
                 System.out.println("Enter password:");
                 String newPassword = scan.nextLine();
+                System.out.println("Is this user an admin? (1/0)");
+                int adminPrivileges = scan.nextInt();
+                scan.nextLine();
+
+                boolean isAdmin = adminPrivileges == 1; // Assuming user only enters 0 or 1 (since there are only limited buttons in GUI)
+
                 var newUserDatabase = new File("src/Users.txt");
                 try {
-                    createUser(newUserDatabase, newUsername, newPassword);
+                    createUser(newUserDatabase, newUsername, newPassword, isAdmin);
                 } catch (RegistrationException e) {
                     System.out.println(e.getMessage());
                     return;
