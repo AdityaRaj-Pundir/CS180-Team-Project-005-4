@@ -41,7 +41,7 @@ public class SeatReservation implements ReservationSystem, Runnable {
         File usersFile = new File("src/Users.txt");
         var seatReservation = new SeatReservation();
 
-        synchronized (seatsLock) {
+        synchronized (SEATS_LOCK) {
             String fileContents = "";
             try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
                 String line = bfr.readLine();
@@ -92,7 +92,8 @@ public class SeatReservation implements ReservationSystem, Runnable {
                 int adminPrivileges = scan.nextInt();
                 scan.nextLine();
 
-                boolean isAdmin = adminPrivileges == 1; // Assuming user only enters 0 or 1 (since there are only limited buttons in GUI)
+                // Assuming user only enters 0 or 1 (since there are only limited buttons in GUI)
+                boolean isAdmin = adminPrivileges == 1;
 
                 var newUserDatabase = new File("src/Users.txt");
                 try {

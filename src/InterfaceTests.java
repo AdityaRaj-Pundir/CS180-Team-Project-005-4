@@ -7,7 +7,6 @@ import org.junit.runner.JUnitCore;
 import org.junit.runner.Result;
 import org.junit.runner.RunWith;
 import org.junit.runner.notification.Failure;
-
 import java.io.*;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
@@ -73,12 +72,17 @@ public class InterfaceTests {
         }
     }
 
+    /**
+     * Test Case
+     *
+     */
+
     public static class TestCase {
 
         private static final String INFILE = "input.txt";
 
         @Test(timeout = 1000)
-        public void RegistrationExceptionDeclarationTest() {
+        public void registrationExceptionDeclarationTest() {
             Class<?> clazz;
             int modifiers;
             Class<?> superclass;
@@ -103,7 +107,7 @@ public class InterfaceTests {
         }
 
         @Test(timeout = 1000)
-        public void SeatReservationClassDeclarationTest() {
+        public void seatReservationClassDeclarationTest() {
             Class<?> clazz;
             int modifiers;
             Class<?> superclass;
