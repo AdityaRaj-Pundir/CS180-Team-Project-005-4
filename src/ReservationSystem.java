@@ -481,12 +481,6 @@ public interface ReservationSystem {
     default void deleteUser(File file, String username, String password) {
         var users = new ArrayList<String>();
 
-        // Check if data entered is correct
-        if (!logIn(file, username, password)) {
-            System.out.println("Invalid username/password combination!");
-            return;
-        }
-
         synchronized (usersLock) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Get header (SeatNumber,Price,Reserved,Open,User)
@@ -496,7 +490,6 @@ public interface ReservationSystem {
                     String[] data = line.split(",");
 
                     if (username.equals(data[0]) && password.equals(data[1])) {
-                        line = bfr.readLine();
                         continue;
                     }
 
@@ -506,12 +499,6 @@ public interface ReservationSystem {
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             }
-        }
-
-        var reservedSeats = getReserved(new File("src/Seats.txt"), username);
-
-        for (int seatNumber : reservedSeats) {
-            setReserved(new File("src/Seats.txt"), file, seatNumber, false, username);
         }
 
         // Overwriting
@@ -591,62 +578,5 @@ public interface ReservationSystem {
         }
 
         return false;
-    }
-
-    default boolean hasUser(File file, String username) {
-        synchronized (usersLock) {
-            try (var bfr = new BufferedReader(new FileReader(file))) {
-                String line = bfr.readLine();
-                while (line != null) {
-                    String[] data = line.split(",");
-
-                    if (username.equals(data[0])) {
-                        return true;
-                    }
-
-                    line = bfr.readLine();
-                }
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-
-        return false;
-    }
-
-    default void changePassword(File file, String username, String newPassword) throws IOException {
-        List<String> lines = new ArrayList<>();
-        boolean userFound = false;
-
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                if (line.startsWith("Username,") || line.isBlank()) {
-                    lines.add(line);
-                    continue;
-                }
-
-                String[] parts = line.split(",");
-                if (parts.length >= 3 && parts[0].equals(username)) {
-                    parts[1] = newPassword; // update password
-                    line = String.join(",", parts);
-                    userFound = true;
-                }
-                lines.add(line);
-            }
-        }
-
-        if (!userFound) {
-            throw new IOException("User not found: " + username);
-        }
-
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(file, false))) {
-            for (String line : lines) {
-                bw.write(line);
-                bw.newLine();
-            }
-        }
-
-        System.out.println("Password updated successfully for user: " + username);
     }
 }
