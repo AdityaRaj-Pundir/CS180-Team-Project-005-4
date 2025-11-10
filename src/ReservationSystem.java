@@ -289,7 +289,9 @@ public interface ReservationSystem {
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             }
+        }
 
+        synchronized (usersLock) {
             if (!username.equals("None")) {
                 try (var bfr = new BufferedReader(new FileReader(usersFile))) {
                     // Get header (SeatNumber,Price,Reserved,Open,User)
@@ -467,9 +469,44 @@ public interface ReservationSystem {
             throw new RegistrationException("Invalid Password!");
         }
 
-        synchronized (seatsLock) {
+        synchronized (usersLock) {
             try (var pw = new PrintWriter(new FileWriter(file, true))) {
                 pw.printf("%s,%s,%b,100.0\n", username, password, admin);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    default void deleteUser(File file, String username, String password) {
+        var users = new ArrayList<String>();
+
+        synchronized (usersLock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Get header (SeatNumber,Price,Reserved,Open,User)
+                // Adding to new ArrayList so we can rewrite the rest of the data
+                String line = bfr.readLine();
+                while (line != null) {
+                    String[] data = line.split(",");
+
+                    if (username.equals(data[0]) && password.equals(data[1])) {
+                        continue;
+                    }
+
+                    users.add(line);
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        // Overwriting
+        synchronized (usersLock) {
+            try (var pw = new PrintWriter(new FileWriter(file, false))) {
+                for (String user : users) {
+                    pw.println(user);
+                }
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             }
@@ -485,7 +522,7 @@ public interface ReservationSystem {
             }
         }
 
-        synchronized (seatsLock) {
+        synchronized (usersLock) {
             try (var bfr = new BufferedReader(new FileReader("src/Users.txt"))) {
                 // Reading in header (User,Password)
                 String line = bfr.readLine();
@@ -517,7 +554,7 @@ public interface ReservationSystem {
     // Logging in
     // Read file and find username and password combination, check if valid, return true if valid, false if not
     default boolean logIn(File file, String username, String password) {
-        synchronized (seatsLock) {
+        synchronized (usersLock) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Header <==> Username,Password,Admin
                 String line = bfr.readLine();
