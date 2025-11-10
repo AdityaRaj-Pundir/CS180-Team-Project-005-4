@@ -12,7 +12,7 @@ SeatNumber,Price,Reserved,Open,User
 11,20.0,false,true,None
 12,20.0,false,true,None
 13,20.0,false,true,None
-14,20.0,true,true,Aditya
+14,20.0,false,true,None
 15,20.0,false,true,None
 16,20.0,false,true,None
 17,20.0,false,true,None
@@ -37,10 +37,10 @@ SeatNumber,Price,Reserved,Open,User
 36,20.0,false,true,None
 37,20.0,false,true,None
 38,20.0,false,true,None
-39,20.0,true,true,Loser
+39,20.0,false,true,None
 40,20.0,false,true,None
 41,20.0,false,true,None
-42,20.0,true,true,Aditya
+42,20.0,false,true,None
 43,20.0,false,true,None
 44,20.0,false,true,None
 45,20.0,false,true,None
@@ -48,10 +48,10 @@ SeatNumber,Price,Reserved,Open,User
 47,20.0,false,true,None
 48,20.0,false,true,None
 49,20.0,false,true,None
-50,20.0,true,true,Aditya
-51,20.0,true,true,Loser
-52,20.0,true,true,Loser
-53,20.0,true,true,Loser
+50,20.0,false,true,None
+51,20.0,false,true,None
+52,20.0,false,true,None
+53,20.0,false,true,None
 54,20.0,false,true,None
 55,20.0,false,true,None
 56,20.0,false,true,None
@@ -65,7 +65,7 @@ SeatNumber,Price,Reserved,Open,User
 64,20.0,false,true,None
 65,20.0,false,true,None
 66,20.0,false,true,None
-67,20.0,true,true,Loser
+67,20.0,false,true,None
 68,20.0,false,true,None
 69,20.0,false,true,None
 70,20.0,false,true,None
@@ -97,5 +97,5 @@ SeatNumber,Price,Reserved,Open,User
 96,20.0,false,true,None
 97,20.0,false,true,None
 98,20.0,false,true,None
-99,20.0,true,true,Aditya
+99,20.0,false,true,None
 100,20.0,false,true,None
