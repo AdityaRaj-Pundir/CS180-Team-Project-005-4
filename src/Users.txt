@@ -1,1 +1,2 @@
 Username,Password,Admin,Balance
+Aditya,newpassword,false,100.0

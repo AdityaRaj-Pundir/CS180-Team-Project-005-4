@@ -1,8 +1,15 @@
- 
-package test; 
 import org.junit.*;
 import java.io.*;
 import java.util.ArrayList;
+
+/**
+ * CS 18000 - Team Project
+ * Reservation System Test
+ * Interface and class test cases
+ *
+ * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
+ * @version 9 November 2025
+ */
 
 public class ReservationSystemTest {
 
