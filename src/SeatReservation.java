@@ -41,7 +41,7 @@ public class SeatReservation implements ReservationSystem, Runnable {
         File usersFile = new File("src/Users.txt");
         var seatReservation = new SeatReservation();
 
-        synchronized (lock) {
+        synchronized (seatsLock) {
             String fileContents = "";
             try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
                 String line = bfr.readLine();
