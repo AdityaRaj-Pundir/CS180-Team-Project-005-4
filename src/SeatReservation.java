@@ -116,7 +116,7 @@ public class SeatReservation implements ReservationSystem, Runnable {
             while (loggedIn) {
                 int nextChoice;
                 do {
-                    System.out.println("What next?\n1. Log Out\n2. Reserve another seat\n3. Unbook a seat");
+                    System.out.println("What next?\n1. Log Out\n2. Reserve a seat\n3. Unbook a seat");
                     nextChoice = scan.nextInt();
                     scan.nextLine();
                     int length = String.valueOf(nextChoice).length();
@@ -212,7 +212,7 @@ public class SeatReservation implements ReservationSystem, Runnable {
                         setReserved(seatsFile, usersFile, seatNumber, false, currentUser);
                     }
                 } else if (nextChoice == 4) {
-                    printSeats(seatsFile);
+                    printReservedSeats(seatsFile);
                 } else if (nextChoice == 5) {
                     printUsers(usersFile);
                 }

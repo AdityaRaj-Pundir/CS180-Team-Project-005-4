@@ -1,3 +1,3 @@
 Username,Password,Admin,Balance
-Aditya,123456789,false,40.0
-Loser,LoserestLoser,true,80.000000
+Aditya,123456789,false,20.0
+Loser,LoserestLoser,true,60.0

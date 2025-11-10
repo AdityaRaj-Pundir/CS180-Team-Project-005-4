@@ -159,6 +159,35 @@ public interface ReservationSystem {
         }
     }
 
+    default void printReservedSeats(File file) {
+        try (var bfr = new BufferedReader(new FileReader(file))) {
+            // Header
+            String line = bfr.readLine();
+            int rowNum = 0;
+            while (line != null) {
+                if (rowNum++ != 0) {
+                    String[] data = line.split(",");
+
+                    if (Boolean.parseBoolean(data[2])) {
+                        System.out.println("\nSeats");
+                        System.out.println("------------------------");
+                        System.out.printf("Seat Number: %s\n", data[0]);
+                        System.out.printf("Price: %s\n", data[1]);
+                        System.out.printf("Reserved: %s\n", data[2]);
+                        System.out.printf("Open: %s\n", data[3]);
+                        System.out.printf("Reserved By: %s\n", data[4]);
+                    }
+                }
+
+                line = bfr.readLine();
+            }
+
+            System.out.println("------------------------");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     default void printSeats(File file) {
         try (var bfr = new BufferedReader(new FileReader(file))) {
             // Header
