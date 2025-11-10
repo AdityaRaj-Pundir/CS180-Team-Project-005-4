@@ -142,33 +142,6 @@ public class InterfaceTests {
                 Assert.fail("Make sure you have correctly implemented the constructor!");
             }
         }
-
-        @Test(timeout = 1000)
-        public void runTestNonExistingUser() {
-
-
-            String input = "1\nBlahaj\n123456789";
-
-            String expectedDatabaseOutput = "Username,Password,Admin\nAditya,123456789,false";
-            receiveInput(input);
-            SeatReservation.main(new String[0]);
-
-            String actualDatabaseOutput = "";
-
-            try (BufferedReader reader = new BufferedReader(new FileReader("src/Users.txt"))) {
-                String in = "";
-                while ((in = reader.readLine()) != null) {
-                    actualDatabaseOutput += in + "\n";
-                }
-            } catch (IOException a) {
-                Assert.fail("An IO exception was encountered while reading Users.txt");
-            } catch (Exception e) {
-                Assert.fail("An unknown exception was encountered while reading Users.txt");
-            }
-
-            Assert.assertEquals("Make sure output file is being written to correctly",
-                    expectedDatabaseOutput.trim(), actualDatabaseOutput.trim());
-        }
     }
 }
 

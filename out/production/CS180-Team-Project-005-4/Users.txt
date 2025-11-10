@@ -1,2 +1,1 @@
 Username,Password,Admin,Balance
-Loser,LoserestLoser,true,100.0
