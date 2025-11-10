@@ -1,0 +1,15 @@
+# Ignore IDE & build folders
+.idea/
+out/
+.vscode/
+
+# Ignore compiled files
+*.class
+*.jar
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore test outputs
+*.log
