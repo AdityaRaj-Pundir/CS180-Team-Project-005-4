@@ -1,2 +1,1 @@
-Username,Password,Admin
-Aditya,123456789,false
+Username,Password,Admin,Balance
