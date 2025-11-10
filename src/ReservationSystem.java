@@ -579,4 +579,41 @@ public interface ReservationSystem {
 
         return false;
     }
+
+    default void changePassword(File file, String username, String newPassword) throws IOException {
+        List<String> lines = new ArrayList<>();
+        boolean userFound = false;
+
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (line.startsWith("Username,") || line.isBlank()) {
+                    lines.add(line);
+                    continue;
+                }
+
+                String[] parts = line.split(",");
+                if (parts.length >= 3 && parts[0].equals(username)) {
+                    parts[1] = newPassword; // update password
+                    line = String.join(",", parts);
+                    userFound = true;
+                }
+                lines.add(line);
+            }
+        }
+
+        if (!userFound) {
+            throw new IOException("User not found: " + username);
+        }
+
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(file, false))) {
+            for (String line : lines) {
+                bw.write(line);
+                bw.newLine();
+            }
+        }
+
+        System.out.println("Password updated successfully for user: " + username);
+    }
+
 }
