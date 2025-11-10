@@ -1,6 +1,15 @@
 import java.io.*;
 import java.util.*;
 
+/**
+ * CS 18000 - Team Project
+ * Seat Reservation
+ * Implementation of the Reservation System interface for reserving Cinema seats
+ *
+ * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
+ * @version 9 November 2025
+ */
+
 public class SeatReservation implements ReservationSystem, Runnable {
     public ArrayList<Integer> seats;
     public String currentUser;
@@ -105,55 +114,19 @@ public class SeatReservation implements ReservationSystem, Runnable {
 
         if (loggedIn && !isAdmin(usersFile, currentUser)) {
             while (loggedIn) {
-                System.out.println("Enter seat number you wish to reserve (1-100) [Enter -1 to cancel]:");
-                int seatNumber = scan.nextInt();
-                scan.nextLine();
-
-                if (seatNumber == -1) {
-                    currentUser = "None";
-                    loggedIn = false;
-                    break;
-                }
-
-                if (isOpen(seatsFile, seatNumber)) {
-                    if (!isReserved(seatsFile, seatNumber)) {
-                        seatReservation.setReserved(seatsFile, usersFile, seatNumber, true, currentUser);
-                    } else {
-                        System.out.println("Sorry, that seat has already been reserved!");
-                    }
-                } else {
-                    System.out.println("Sorry, the booking timeslot for this seat is closed.");
-                }
-
                 int nextChoice;
                 do {
-                    System.out.println("What next?\n1. Log Out\n2. Reserve another seat");
+                    System.out.println("What next?\n1. Log Out\n2. Reserve another seat\n3. Unbook a seat");
                     nextChoice = scan.nextInt();
                     scan.nextLine();
+                    int length = String.valueOf(nextChoice).length();
 
-                    if (nextChoice != 1 && nextChoice != 2) {
+                    // Later we'll have GUIs with button return values, so we probably don't have to validate input
+                    if (nextChoice != 1 && nextChoice != 2 && nextChoice != 3) {
                         System.out.println("Invalid input!");
                     }
 
-                } while (nextChoice != 1 && nextChoice != 2);
-
-                if (nextChoice == 1) {
-                    loggedIn = false;
-                }
-            }
-        } else if (loggedIn && isAdmin(usersFile, currentUser)) {
-            while (loggedIn) {
-                int nextChoice;
-                do {
-                    System.out.println("What do you want to do?\n1. Log Out\n2. Reserve a seat\n3. See all seat bookings\n4. See all users");
-                    nextChoice = scan.nextInt();
-                    scan.nextLine();
-
-                    if (nextChoice+"".length() != 1 && !"1234".contains(nextChoice+"")) {
-                        System.out.println("Invalid input!");
-                    }
-
-                } while (nextChoice+"".length() != 1 && !"1234".contains(nextChoice+""));
+                } while (nextChoice != 1 && nextChoice != 2 && nextChoice != 3);
 
                 if (nextChoice == 1) {
                     loggedIn = false;
@@ -178,8 +151,69 @@ public class SeatReservation implements ReservationSystem, Runnable {
                         System.out.println("Sorry, the booking timeslot for this seat is closed.");
                     }
                 } else if (nextChoice == 3) {
-                    printSeats(seatsFile);
+                    ArrayList<Integer> userSeats = getReserved(seatsFile, currentUser);
+                    System.out.println("Enter seat number you wish to unbook (1-100) [Enter -1 to cancel]:");
+                    int seatNumber = scan.nextInt();
+                    scan.nextLine();
+
+                    if (!userSeats.contains(seatNumber)) {
+                        System.out.println("You haven't reserved that seat!");
+                    } else {
+                        setReserved(seatsFile, usersFile, seatNumber, false, currentUser);
+                    }
+                }
+            }
+        } else if (loggedIn && isAdmin(usersFile, currentUser)) {
+            while (loggedIn) {
+                int nextChoice;
+                do {
+                    System.out.println("What do you want to do?\n1. Log Out\n2. Reserve a seat\n3. Unbook a seat\n4. See all seat bookings\n5. See all users");
+                    nextChoice = scan.nextInt();
+                    scan.nextLine();
+
+                    // Later we'll have GUIs with button return values, so we probably don't have to validate input
+                    if (nextChoice != 1 && nextChoice != 2 && nextChoice != 3 && nextChoice != 4 && nextChoice != 5) {
+                        System.out.println("Invalid input!");
+                    }
+
+                } while (nextChoice != 1 && nextChoice != 2 && nextChoice != 3 && nextChoice != 4 && nextChoice != 5);
+
+                if (nextChoice == 1) {
+                    loggedIn = false;
+                } else if (nextChoice == 2) {
+                    System.out.println("Enter seat number you wish to reserve (1-100) [Enter -1 to cancel]:");
+                    int seatNumber = scan.nextInt();
+                    scan.nextLine();
+
+                    if (seatNumber == -1) {
+                        currentUser = "None";
+                        loggedIn = false;
+                        break;
+                    }
+
+                    if (isOpen(seatsFile, seatNumber)) {
+                        if (!isReserved(seatsFile, seatNumber)) {
+                            seatReservation.setReserved(seatsFile, usersFile, seatNumber, true, currentUser);
+                        } else {
+                            System.out.println("Sorry, that seat has already been reserved!");
+                        }
+                    } else {
+                        System.out.println("Sorry, the booking timeslot for this seat is closed.");
+                    }
+                } else if (nextChoice == 3) {
+                    ArrayList<Integer> userSeats = getReserved(seatsFile, currentUser);
+                    System.out.println("Enter seat number you wish to unbook (1-100) [Enter -1 to cancel]:");
+                    int seatNumber = scan.nextInt();
+                    scan.nextLine();
+
+                    if (!userSeats.contains(seatNumber)) {
+                        System.out.println("You haven't reserved that seat!");
+                    } else {
+                        setReserved(seatsFile, usersFile, seatNumber, false, currentUser);
+                    }
                 } else if (nextChoice == 4) {
+                    printSeats(seatsFile);
+                } else if (nextChoice == 5) {
                     printUsers(usersFile);
                 }
             }

@@ -1,6 +1,15 @@
 import java.io.*;
 import java.util.*;
 
+/**
+ * CS 18000 - Team Project
+ * Reservation System
+ * Interface for reservation systems that has default implementations of helper methods for reserving seats
+ *
+ * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
+ * @version 9 November 2025
+ */
+
 public interface ReservationSystem {
     Object lock = new Object();
 
@@ -205,23 +214,29 @@ public interface ReservationSystem {
         var lines = new ArrayList<String>();
         var users = new ArrayList<String>();
 
+        if (!reserved) {
+            username = "None";
+        }
+
         synchronized (lock) {
             double balance = 0.0;
-            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
-                String line = bfr.readLine();
-                int rowNum = 0;
-                while (line != null) {
-                    if (rowNum++ != 0) {
-                        String[] data = line.split(",");
-                        if (username.equalsIgnoreCase(data[0])) {
-                            balance = Double.parseDouble(data[3]);
+            if (!username.equals("None")) {
+                try (var bfr = new BufferedReader(new FileReader(usersFile))) {
+                    String line = bfr.readLine();
+                    int rowNum = 0;
+                    while (line != null) {
+                        if (rowNum++ != 0) {
+                            String[] data = line.split(",");
+                            if (username.equalsIgnoreCase(data[0])) {
+                                balance = Double.parseDouble(data[3]);
+                            }
                         }
-                    }
 
-                    line = bfr.readLine();
+                        line = bfr.readLine();
+                    }
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
                 }
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
             }
 
             try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
@@ -236,16 +251,18 @@ public interface ReservationSystem {
                 System.out.println(e.getMessage());
             }
 
-            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
-                // Get header (SeatNumber,Price,Reserved,Open,User)
-                // Adding to new ArrayList so we can rewrite the rest of the data
-                String line = bfr.readLine();
-                while (line != null) {
-                    users.add(line);
-                    line = bfr.readLine();
+            if (!username.equals("None")) {
+                try (var bfr = new BufferedReader(new FileReader(usersFile))) {
+                    // Get header (SeatNumber,Price,Reserved,Open,User)
+                    // Adding to new ArrayList so we can rewrite the rest of the data
+                    String line = bfr.readLine();
+                    while (line != null) {
+                        users.add(line);
+                        line = bfr.readLine();
+                    }
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
                 }
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
             }
 
             // Overwriting
@@ -257,7 +274,7 @@ public interface ReservationSystem {
                         String[] data = line.split(",");
                         if (Integer.parseInt(data[0]) == seatNumber) {
                             spent = Double.parseDouble(data[1]);
-                            if (spent > balance) {
+                            if (!username.equals("None") && spent > balance) {
                                 System.out.println("Insufficient balance!");
                                 continue;
                             }
@@ -275,24 +292,49 @@ public interface ReservationSystem {
                 System.out.println(e.getMessage());
             }
 
-            try (var pw = new PrintWriter(new FileWriter(usersFile, false))) {
-                int rowNum = 0;
-                for (String user : users) {
-                    if (rowNum++ != 0) {
-                        String[] data = user.split(",");
-                        if (username.equalsIgnoreCase(data[0])) {
-                            pw.printf("%s,%s,%s,%f\n", data[0], data[1], data[2], balance);
+            if (!username.equals("None")) {
+                try (var pw = new PrintWriter(new FileWriter(usersFile, false))) {
+                    int rowNum = 0;
+                    for (String user : users) {
+                        if (rowNum++ != 0) {
+                            String[] data = user.split(",");
+                            if (username.equalsIgnoreCase(data[0])) {
+                                pw.printf("%s,%s,%s,%.1f\n", data[0], data[1], data[2], balance);
+                            } else {
+                                pw.println(user);
+                            }
                         } else {
                             pw.println(user);
                         }
-                    } else {
-                        pw.println(user);
                     }
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+        }
+    }
+
+    default ArrayList<Integer> getReserved(File file, String username) {
+        var seatNumbers = new ArrayList<Integer>();
+        synchronized (lock) {
+            try (var bfr = new BufferedReader(new FileReader(file))) {
+                // Header
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while (line != null) {
+                    if (rowNum++ != 0) {
+                        String[] data = line.split(",");
+                        if (data[4].equalsIgnoreCase(username)) seatNumbers.add(Integer.parseInt(data[0]));
+                    }
+
+                    line = bfr.readLine();
                 }
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             }
         }
+
+        return seatNumbers;
     }
 
     // Set the booking timeslot for a seat open/closed

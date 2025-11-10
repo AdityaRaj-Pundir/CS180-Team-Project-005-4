@@ -13,6 +13,14 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 
+/**
+ * CS 18000 - Team Project
+ * Interface Tests
+ * Test Cases for the Reservation System interface and Seat Reservation class
+ *
+ * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
+ * @version 9 November 2025
+ */
 
 @RunWith(Enclosed.class)
 public class InterfaceTests {
