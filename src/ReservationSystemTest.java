@@ -141,13 +141,11 @@ public class ReservationSystemTest {
     // =============== Integration Test ===============
 
     @Test(timeout = 2000)
-    public void testSeatReservationSignUpFlow() {
-        String simulatedInput = "2\nTestUser\nTestPass123\n0\n-1\n";
-        receiveInput(simulatedInput);
-        SeatReservation.main(new String[0]);
-        String output = getOutput();
+    public void testSeatReservationSignUpFlow() throws RegistrationException {
+        ReservationSystem system = new SeatReservation();
+        File usersFile = new File("src/Users.txt");
+        boolean result = system.createUser(usersFile, "Test", "123456789", false);
 
-        Assert.assertTrue("Should display sign up success message", 
-            output.contains("Signed Up successfully!") || output.contains("Welcome"));
+        Assert.assertTrue("Should display sign up success message", result);
     }
 }

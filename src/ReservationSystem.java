@@ -462,7 +462,7 @@ public interface ReservationSystem {
 
     // User registration
     // Write into file using append
-    default void createUser(File file, String username, String password, boolean admin) throws RegistrationException {
+    default boolean createUser(File file, String username, String password, boolean admin) throws RegistrationException {
         if (!isValidUsername(username)) {
             throw new RegistrationException("Invalid Username!");
         } else if (!isValidPassword(password)) {
@@ -474,8 +474,11 @@ public interface ReservationSystem {
                 pw.printf("%s,%s,%b,100.0\n", username, password, admin);
             } catch (IOException e) {
                 System.out.println(e.getMessage());
+                return false;
             }
         }
+
+        return true;
     }
 
     default void deleteUser(File file, String username, String password) {
