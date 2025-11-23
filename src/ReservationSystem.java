@@ -247,7 +247,7 @@ public interface ReservationSystem {
     }
 
     // Set reserved/unreserved for a seat number
-    default void setReserved(File seatsFile, File usersFile, int seatNumber, boolean reserved, String username) {
+    default boolean setReserved(File seatsFile, File usersFile, int seatNumber, boolean reserved, String username) {
         var lines = new ArrayList<String>();
         var users = new ArrayList<String>();
 
@@ -307,6 +307,8 @@ public interface ReservationSystem {
             }
         }
 
+
+        boolean bought = false;
         synchronized (SEATS_LOCK) {
             // Overwriting
             double spent = 0.0;
@@ -319,12 +321,14 @@ public interface ReservationSystem {
                             spent = Double.parseDouble(data[1]);
                             if (!username.equals("None") && spent > balance) {
                                 System.out.println("Insufficient balance!");
+                                bought = false;
                                 pw.println(line);
                                 continue;
                             }
 
                             balance -= spent;
                             pw.printf("%s,%s,%s,%s,%s\n", data[0], data[1], reserved, data[3], username);
+                            bought = true;
                         } else {
                             pw.println(line);
                         }
@@ -358,6 +362,8 @@ public interface ReservationSystem {
                 }
             }
         }
+
+        return bought;
     }
 
     default ArrayList<Integer> getReserved(File file, String username) {

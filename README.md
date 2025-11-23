@@ -79,7 +79,7 @@ We used interfaces to help implement our helper methods in the Seat Reservation 
 This interface consists of thread-safe helper methods with default implementations to log in and sign up, methods to access and mutate data in our database text files, and ways to print out our data to the terminal (which will be modified in the future to accommodate GUIs). 
 
 ## Classes
-### SeatReservation
+### SeatReservationServer
 This class implements the ReservationSystem interface and the Runnable interface, and has a method to run the functionality of our project on the terminal, which will be modified in later phases to accommodate GUIs).
 
 ## Exceptions
