@@ -18,11 +18,12 @@ public class Server {
         File usersFile = new File("src/Users.txt");
         var seatReservation = new SeatReservation();
 
-        while (true) {
-            try (var serverSocket = new ServerSocket(4242);
-                 var socket = serverSocket.accept();
-                 var writer = new PrintWriter(socket.getOutputStream());
-                 var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+        try (var serverSocket = new ServerSocket(4242);
+             var socket = serverSocket.accept();
+             var writer = new PrintWriter(socket.getOutputStream());
+             var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+
+            while (true) {
 
                 boolean loggedIn = false;
                 writer.flush();
@@ -42,11 +43,13 @@ public class Server {
                         writer.flush();
 
                         String username = reader.readLine();
+                        if (username.isEmpty()) continue;
 
                         writer.println("Enter password:");
                         writer.flush();
 
                         String password = reader.readLine();
+                        if (password.isEmpty()) continue;
 
                         var userDatabase = new File("src/Users.txt");
                         if (!seatReservation.logIn(userDatabase, username, password)) {
@@ -75,11 +78,13 @@ public class Server {
                         writer.flush();
 
                         String newUsername = reader.readLine();
+                        if (newUsername.isEmpty()) continue;
 
                         writer.println("Enter password:");
                         writer.flush();
 
                         String newPassword = reader.readLine();
+                        if (newPassword.isEmpty()) continue;
 
                         writer.println("Is this user an admin?");
                         writer.flush();
@@ -373,9 +378,9 @@ public class Server {
                         }
                     }
                 }
-            } catch (Exception e) {
-                System.out.println(e.getMessage());
             }
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
     }
 }

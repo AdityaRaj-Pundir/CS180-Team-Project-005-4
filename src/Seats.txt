@@ -47,5 +47,5 @@ SeatNumber,Price,Reserved,Open,User
 46,20.0,false,true,None
 47,20.0,false,true,None
 48,20.0,false,true,None
-49,20.0,true,true,Aditya
+49,20.0,false,true,None
 50,20.0,false,true,None

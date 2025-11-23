@@ -28,170 +28,180 @@ public class Client implements Runnable {
             writer.flush();
             boolean loggedIn = false;
 
-            String prompt = reader.readLine();
-            String[] options = {"Log In", "Sign Up"};
-            int response = JOptionPane.showOptionDialog(
-                    null,
-                    prompt,
-                    "Client",
-                    JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    options,
-                    options[0]
-            );
+            while (!loggedIn) {
+                String prompt = reader.readLine();
+                String[] options = {"Log In", "Sign Up"};
+                int response = JOptionPane.showOptionDialog(
+                        null,
+                        prompt,
+                        "Client",
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        options,
+                        options[0]
+                );
 
-            writer.println(response);
-            writer.flush();
+                writer.println(response);
+                writer.flush();
 
-            String path = reader.readLine();
-            switch (path) {
-                case "1":
-                    String usernamePrompt = reader.readLine();
-                    String username = JOptionPane.showInputDialog(
-                            null,
-                            usernamePrompt,
-                            "Client",
-                            JOptionPane.QUESTION_MESSAGE
-                    );
+                String path = reader.readLine();
+                switch (path) {
+                    case "1":
+                        String usernamePrompt = reader.readLine();
+                        String username = JOptionPane.showInputDialog(
+                                null,
+                                usernamePrompt,
+                                "Client",
+                                JOptionPane.QUESTION_MESSAGE
+                        );
 
-                    if (username == null) {
+                        if (username == null || username.isEmpty()) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Invalid Input!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+
+                            writer.println("");
+                            writer.flush();
+                            continue;
+                        }
+
+                        writer.println(username);
+                        writer.flush();
+
+                        String passwordPrompt = reader.readLine();
+
+                        String password = JOptionPane.showInputDialog(
+                                null,
+                                passwordPrompt,
+                                "Client",
+                                JOptionPane.QUESTION_MESSAGE
+                        );
+
+                        if (password == null || password.isEmpty()) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Invalid Input!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+
+                            writer.println("");
+                            writer.flush();
+                            continue;
+                        }
+
+                        writer.println(password);
+                        writer.flush();
+
+                        String next = reader.readLine();
+                        if (next.equals("Invalid")) {
+                            String message = reader.readLine();
+                            throw new RegistrationException(message);
+                        } else {
+                            String title = reader.readLine();
+
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    next,
+                                    title,
+                                    JOptionPane.INFORMATION_MESSAGE
+                            );
+
+                            loggedIn = true;
+                        }
+
+                        break;
+                    case "2":
+                        String newUsernamePrompt = reader.readLine();
+                        String newUsername = JOptionPane.showInputDialog(
+                                null,
+                                newUsernamePrompt,
+                                "Client",
+                                JOptionPane.QUESTION_MESSAGE
+                        );
+
+                        if (newUsername == null || newUsername.isEmpty()) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Invalid Input!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+
+                            break;
+                        }
+
+                        writer.println(newUsername);
+                        writer.flush();
+
+                        String newPasswordPrompt = reader.readLine();
+                        String newPassword = JOptionPane.showInputDialog(
+                                null,
+                                newPasswordPrompt,
+                                "Client",
+                                JOptionPane.QUESTION_MESSAGE
+                        );
+
+                        if (newPassword == null || newPassword.isEmpty()) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Invalid Input!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+
+                            writer.println("");
+                            writer.flush();
+                            continue;
+                        }
+
+                        writer.println(newPassword);
+                        writer.flush();
+
+                        String adminPrompt = reader.readLine();
+                        int admin = JOptionPane.showConfirmDialog(
+                                null,
+                                adminPrompt,
+                                "Client",
+                                JOptionPane.YES_NO_OPTION
+                        );
+
+                        writer.println(admin);
+                        writer.flush();
+
+                        String invalid = reader.readLine();
+                        if (invalid.equals("Invalid")) {
+                            String message = reader.readLine();
+                            throw new RegistrationException(message);
+                        } else {
+                            String title = reader.readLine();
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    invalid,
+                                    title,
+                                    JOptionPane.INFORMATION_MESSAGE
+                            );
+                        }
+
+                        writer.println("");
+                        writer.flush();
+                        continue;
+                    default:
                         JOptionPane.showMessageDialog(
                                 null,
                                 "Invalid Input!",
                                 "Error",
                                 JOptionPane.ERROR_MESSAGE
                         );
-
-                        break;
-                    }
-
-                    writer.println(username);
-                    writer.flush();
-
-                    String passwordPrompt = reader.readLine();
-
-                    String password = JOptionPane.showInputDialog(
-                            null,
-                            passwordPrompt,
-                            "Client",
-                            JOptionPane.QUESTION_MESSAGE
-                    );
-
-                    if (password == null) {
-                        JOptionPane.showMessageDialog(
-                                null,
-                                "Invalid Input!",
-                                "Error",
-                                JOptionPane.ERROR_MESSAGE
-                        );
-
-                        break;
-                    }
-
-                    writer.println(password);
-                    writer.flush();
-
-                    String next = reader.readLine();
-                    if (next.equals("Invalid")) {
-                        String message = reader.readLine();
-                        throw new RegistrationException(message);
-                    } else {
-                        String title = reader.readLine();
-
-                        JOptionPane.showMessageDialog(
-                                null,
-                                next,
-                                title,
-                                JOptionPane.INFORMATION_MESSAGE
-                        );
-
-                        loggedIn = true;
-                    }
-
-                    break;
-                case "2":
-                    String newUsernamePrompt = reader.readLine();
-                    String newUsername = JOptionPane.showInputDialog(
-                            null,
-                            newUsernamePrompt,
-                            "Client",
-                            JOptionPane.QUESTION_MESSAGE
-                    );
-
-                    if (newUsername == null) {
-                        JOptionPane.showMessageDialog(
-                                null,
-                                "Invalid Input!",
-                                "Error",
-                                JOptionPane.ERROR_MESSAGE
-                        );
-
-                        break;
-                    }
-
-                    writer.println(newUsername);
-                    writer.flush();
-
-                    String newPasswordPrompt = reader.readLine();
-                    String newPassword = JOptionPane.showInputDialog(
-                            null,
-                            newPasswordPrompt,
-                            "Client",
-                            JOptionPane.QUESTION_MESSAGE
-                    );
-
-                    if (newPassword == null) {
-                        JOptionPane.showMessageDialog(
-                                null,
-                                "Invalid Input!",
-                                "Error",
-                                JOptionPane.ERROR_MESSAGE
-                        );
-
-                        break;
-                    }
-
-                    writer.println(newPassword);
-                    writer.flush();
-
-                    String adminPrompt = reader.readLine();
-                    int admin = JOptionPane.showConfirmDialog(
-                            null,
-                            adminPrompt,
-                            "Client",
-                            JOptionPane.YES_NO_OPTION
-                    );
-
-                    writer.println(admin);
-                    writer.flush();
-
-                    next = reader.readLine();
-                    if (next.equals("Invalid")) {
-                        String message = reader.readLine();
-                        throw new RegistrationException(message);
-                    } else {
-                        String title = reader.readLine();
-                        JOptionPane.showMessageDialog(
-                                null,
-                                next,
-                                title,
-                                JOptionPane.INFORMATION_MESSAGE
-                        );
-                    }
-
-                    break;
-                default:
-                    JOptionPane.showMessageDialog(
-                            null,
-                            "Invalid Input!",
-                            "Error",
-                            JOptionPane.ERROR_MESSAGE
-                    );
+                }
             }
 
             while (loggedIn) {
-                prompt = reader.readLine();
+                String prompt = reader.readLine();
                 int numberOfOptions = Integer.parseInt(reader.readLine());
 
                 var listOfOptions = new ArrayList<String>();
