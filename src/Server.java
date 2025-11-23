@@ -55,7 +55,7 @@ public class Server {
 
                             writer.println("Invalid Username/Password Combination");
                             writer.flush();
-                            return;
+                            continue;
                         }
 
                         seatReservation.currentUser = username;
@@ -96,7 +96,7 @@ public class Server {
 
                             writer.println(e.getMessage());
                             writer.flush();
-                            return;
+                            continue;
                         }
 
                         seatReservation.currentUser = newUsername;
@@ -141,7 +141,12 @@ public class Server {
                             writer.println("Which seat do you wish to reserve?");
                             writer.flush();
 
-                            int seatNumber = Integer.parseInt(reader.readLine());
+                            int seatNumber;
+                            try {
+                                seatNumber = Integer.parseInt(reader.readLine());
+                            } catch (NumberFormatException e) {
+                                continue;
+                            }
 
                             if (seatReservation.isOpen(seatsFile, seatNumber)) {
                                 if (!seatReservation.isReserved(seatsFile, seatNumber)) {
@@ -194,7 +199,13 @@ public class Server {
                             writer.println("Which seat do you wish to unbook?");
                             writer.flush();
 
-                            int seatNumber = Integer.parseInt(reader.readLine());
+                            int seatNumber;
+                            try {
+                                seatNumber = Integer.parseInt(reader.readLine());
+                            } catch (NumberFormatException e) {
+                                continue;
+                            }
+
                             seatReservation.setReserved(seatsFile, usersFile, seatNumber, false, seatReservation.currentUser);
 
                             writer.println("Seat unbooked successfully!");
@@ -206,13 +217,23 @@ public class Server {
 
                             String password = reader.readLine();
 
-                            System.out.println(password);
+                            if (password.equals("Cancel")) continue;
 
                             seatReservation.deleteUser(usersFile, seatReservation.currentUser, password);
                             if (!seatReservation.hasUser(usersFile, seatReservation.currentUser)) {
                                 seatReservation.currentUser = "None";
                                 loggedIn = false;
+
+                                writer.println("Done");
+                                writer.flush();
                                 break;
+                            } else {
+                                writer.println("Invalid");
+                                writer.flush();
+
+                                writer.println("Unable to delete account! Please try again later!");
+                                writer.flush();
+                                continue;
                             }
                         }
                     }
@@ -250,7 +271,12 @@ public class Server {
                             writer.println("Which seat do you wish to reserve?");
                             writer.flush();
 
-                            int seatNumber = Integer.parseInt(reader.readLine());
+                            int seatNumber;
+                            try {
+                                seatNumber = Integer.parseInt(reader.readLine());
+                            } catch (NumberFormatException e) {
+                                continue;
+                            }
 
                             if (seatReservation.isOpen(seatsFile, seatNumber)) {
                                 if (!seatReservation.isReserved(seatsFile, seatNumber)) {
@@ -303,7 +329,13 @@ public class Server {
                             writer.println("Which seat do you wish to unbook?");
                             writer.flush();
 
-                            int seatNumber = Integer.parseInt(reader.readLine());
+                            int seatNumber;
+                            try {
+                                seatNumber = Integer.parseInt(reader.readLine());
+                            } catch (NumberFormatException e) {
+                                continue;
+                            }
+
                             seatReservation.setReserved(seatsFile, usersFile, seatNumber, false, seatReservation.currentUser);
 
                             writer.println("Seat unbooked successfully!");
@@ -315,7 +347,10 @@ public class Server {
 
                             String password = reader.readLine();
 
+                            if (password.equals("Cancel")) continue;
+
                             seatReservation.deleteUser(usersFile, seatReservation.currentUser, password);
+
                             if (!seatReservation.hasUser(usersFile, seatReservation.currentUser)) {
                                 seatReservation.currentUser = "None";
                                 loggedIn = false;
@@ -329,7 +364,7 @@ public class Server {
 
                                 writer.println("Unable to delete account! Please try again later!");
                                 writer.flush();
-                                break;
+                                continue;
                             }
                         } else if (nextChoice == 5) {
                             seatReservation.printReservedSeats(seatsFile);

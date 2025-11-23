@@ -195,7 +195,7 @@ public class Client implements Runnable {
                 int numberOfOptions = Integer.parseInt(reader.readLine());
 
                 var listOfOptions = new ArrayList<String>();
-                for (int i = 0;  i < numberOfOptions; i++) {
+                for (int i = 0; i < numberOfOptions; i++) {
                     listOfOptions.add(reader.readLine());
                 }
 
@@ -219,7 +219,7 @@ public class Client implements Runnable {
                             JOptionPane.ERROR_MESSAGE
                     );
 
-                    break;
+                    continue;
                 }
 
                 switch (choice) {
@@ -253,6 +253,8 @@ public class Client implements Runnable {
                                     JOptionPane.INFORMATION_MESSAGE
                             );
 
+                            writer.println("Cancelled");
+                            writer.flush();
                             continue;
                         }
 
@@ -317,9 +319,11 @@ public class Client implements Runnable {
                                         null,
                                         "Cancelled unbooking seats",
                                         "Cancelled",
-                                        JOptionPane.ERROR_MESSAGE
+                                        JOptionPane.INFORMATION_MESSAGE
                                 );
 
+                                writer.println("Cancelled");
+                                writer.flush();
                                 continue;
                             }
 
@@ -354,11 +358,13 @@ public class Client implements Runnable {
                         if (password == null) {
                             JOptionPane.showMessageDialog(
                                     null,
-                                    "Invalid Input!",
+                                    "Cancelled deleting account!",
                                     "Error",
-                                    JOptionPane.ERROR_MESSAGE
+                                    JOptionPane.INFORMATION_MESSAGE
                             );
 
+                            writer.println("Cancel");
+                            writer.flush();
                             continue;
                         }
 
@@ -385,6 +391,8 @@ public class Client implements Runnable {
                                     "Error",
                                     JOptionPane.ERROR_MESSAGE
                             );
+
+                            continue;
                         }
 
                         break;
