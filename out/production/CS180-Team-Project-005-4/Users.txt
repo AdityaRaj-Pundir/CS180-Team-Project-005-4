@@ -10,4 +10,5 @@ Trash12,trashtrash,false,100.0
 Trash13,trashtrash,false,100.0
 Trash14,trashtrash,false,100.0
 TestUser,Testing123,true,100.0
-notCheese,#stinky69,true,80.0
+TestUser123,TestUser123Password,true,100.0
+Trash11,trashtrash,false,100.0

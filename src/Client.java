@@ -132,7 +132,9 @@ public class Client implements Runnable {
                                     JOptionPane.ERROR_MESSAGE
                             );
 
-                            break;
+                            writer.println("");
+                            writer.flush();
+                            continue;
                         }
 
                         writer.println(newUsername);
@@ -185,11 +187,10 @@ public class Client implements Runnable {
                                     title,
                                     JOptionPane.INFORMATION_MESSAGE
                             );
-                        }
 
-                        writer.println("");
-                        writer.flush();
-                        continue;
+                            loggedIn = true;
+                            break;
+                        }
                     default:
                         JOptionPane.showMessageDialog(
                                 null,

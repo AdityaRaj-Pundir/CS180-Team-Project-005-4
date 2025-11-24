@@ -11,7 +11,7 @@
 
 ### Option 1: Reservation Manager (Static seating arrangement)
 
-Topic options: Restaurant reservation, concert/event ticket sales, or similar topics
+**Topic options:** Restaurant reservation, concert/event ticket sales, or similar topics
 
 ### Functionality requirements:
 For Phase 1, we have addressed the following requirements:
@@ -149,6 +149,27 @@ Run Server.java, and then run Client.java. Running in any other order will cause
  <img width="439" height="285" alt="image" src="https://github.com/user-attachments/assets/9153a32b-2503-4f0a-99b9-e5e88d3402af" />
 </p>
 
+ - Log Out:
+<p align="center">
+ <img width="405" height="285" alt="Screenshot 2025-11-23 at 9 37 58 PM" src="https://github.com/user-attachments/assets/7082ffc2-20e8-445c-9882-c03bf1696929" /><br />
+ <img width="542" height="285" alt="image" src="https://github.com/user-attachments/assets/ad1d34fa-ed95-48e8-b1fa-9753f04a32a3" />
+</p>
 
+## Newly Added Classes
+### Client
+**Implemented interface(s):** Runnable
 
+Adds Client functionality (with Simple GUIs) to Phase 1. All user-input is done on the client-side.
 
+### Server
+**Implemented interface(s):** ReservationSystem
+
+**Extended class(es):** SeatReservation
+
+Handles communication with database text files, and sends it to the client. No communication with the database is done on the client-side.
+
+### Test Cases
+Updated test cases to validate the functionality of the program for Phase 2.
+
+### Database
+No changes were made to the structure of the database for Phase 2, but we anticipate that there will be substantial changes made for Phase 3.
