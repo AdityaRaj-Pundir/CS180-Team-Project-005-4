@@ -12,3 +12,4 @@ Trash14,trashtrash,false,100.0
 TestUser,Testing123,true,100.0
 TestUser123,TestUser123Password,true,100.0
 Trash11,trashtrash,false,100.0
+Test,TestTestTest,false,100.0

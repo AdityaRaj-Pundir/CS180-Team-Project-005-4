@@ -16,11 +16,11 @@ public class TestSeatReservation {
     private File usersFile = new File("src/Users_TEST.txt");
     private File seatsFile = new File("src/Seats_TEST.txt");
 
-    private void resetFiles() throws Exception {
+    private void resetFiles() throws IOException {
         try (PrintWriter pw = new PrintWriter(new FileWriter(usersFile, false))) {
             pw.println("Username,Password,Admin,Balance");
             pw.println("user1,password123,false,100.0");
-            pw.println("admin1,adminpass,false,100.0");
+            pw.println("admin1,adminpass,true,100.0");
         }
         try (PrintWriter pw = new PrintWriter(new FileWriter(seatsFile, false))) {
             pw.println("SeatNumber,Price,Reserved,Open,User");
@@ -46,10 +46,10 @@ public class TestSeatReservation {
     }
 
     @Test(expected = RegistrationException.class)
-    public void testCreateUserDuplicate() throws Exception {
+    public void testCreateUserDuplicate() throws RegistrationException, IOException {
         resetFiles();
         SeatReservation sr = new SeatReservation();
-        sr.createUser(usersFile, "user1", "abcdefgh", false);
+        sr.createUser(usersFile, "admin1", "adminpass", true);
     }
 
     @Test

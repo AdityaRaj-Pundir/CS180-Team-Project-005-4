@@ -468,11 +468,16 @@ public interface ReservationSystem {
 
     // User registration
     // Write into file using append
-    default boolean createUser(File file, String username, String password, boolean admin) throws RegistrationException {
-        if (!isValidUsername(username)) {
-            throw new RegistrationException("Invalid Username!");
-        } else if (!isValidPassword(password)) {
-            throw new RegistrationException("Invalid Password!");
+    default boolean createUser(File file, String username, String password, boolean admin)
+            throws RegistrationException {
+        try {
+            if (!isValidUsername(file, username)) {
+                throw new RegistrationException("Invalid Username!");
+            } else if (!isValidPassword(password)) {
+                throw new RegistrationException("Invalid Password!");
+            }
+        } catch (RegistrationException e) {
+            throw new RegistrationException(e.getMessage());
         }
 
         synchronized (USERS_LOCK) {
@@ -537,7 +542,7 @@ public interface ReservationSystem {
 
     // Username validation
     // Check username characters, username already exists
-    default boolean isValidUsername(String username) throws RegistrationException {
+    default boolean isValidUsername(File usersFile, String username) throws RegistrationException {
         for (int i = 0; i < username.length(); i++) {
             if ("_&*()^%$#@!><?/|\\}{[]`~".contains(String.valueOf(username.charAt(i)))) {
                 return false;
@@ -545,7 +550,7 @@ public interface ReservationSystem {
         }
 
         synchronized (USERS_LOCK) {
-            try (var bfr = new BufferedReader(new FileReader("src/Users.txt"))) {
+            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
                 // Reading in header (User,Password)
                 String line = bfr.readLine();
                 int rowNum = 0;

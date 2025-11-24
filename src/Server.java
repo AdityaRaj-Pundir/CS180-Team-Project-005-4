@@ -154,7 +154,13 @@ public class Server extends SeatReservation {
 
                             if (server.isOpen(seatsFile, seatNumber)) {
                                 if (!server.isReserved(seatsFile, seatNumber)) {
-                                    boolean reserved = server.setReserved(seatsFile, usersFile, seatNumber, true, server.currentUser);
+                                    boolean reserved = server.setReserved(
+                                            seatsFile,
+                                            usersFile,
+                                            seatNumber,
+                                            true,
+                                            server.currentUser
+                                    );
 
                                     if (reserved) {
                                         writer.println("Seat reserved successfully!");
@@ -284,7 +290,13 @@ public class Server extends SeatReservation {
 
                             if (server.isOpen(seatsFile, seatNumber)) {
                                 if (!server.isReserved(seatsFile, seatNumber)) {
-                                    boolean reserved = server.setReserved(seatsFile, usersFile, seatNumber, true, server.currentUser);
+                                    boolean reserved = server.setReserved(
+                                            seatsFile,
+                                            usersFile,
+                                            seatNumber,
+                                            true,
+                                            server.currentUser
+                                    );
 
                                     if (reserved) {
                                         writer.println("Seat reserved successfully!");
