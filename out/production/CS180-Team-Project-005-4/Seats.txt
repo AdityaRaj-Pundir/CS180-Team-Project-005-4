@@ -25,7 +25,7 @@ SeatNumber,Price,Reserved,Open,User
 24,20.0,false,true,None
 25,20.0,false,true,None
 26,20.0,false,true,None
-27,20.0,true,true,notCheese
+27,20.0,false,true,None
 28,20.0,false,true,None
 29,20.0,false,true,None
 30,20.0,false,true,None
