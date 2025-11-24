@@ -97,10 +97,58 @@ Files:
  * **Seats.txt**: Holds the seat number, price, reservation status, open time slot, and the username of the user that booked the seat
 
 # Phase 2
-## Interfaces
+For Phase 2, we changed most of our methods to receive and display input/output using simple GUIs instead of the terminal. This will be modified in later phases to accomodate complex GUIs.
 
-## Classes
+## Instructions
+Run Server.java, and then run Client.java. Running in any other order will cause an exception (Connection Refused).
 
-## Exceptions
+## Simple GUI Panels (Demo)
+ - Welcome screen:
+<p align="center">
+ <img width="508" height="285" alt="image" src="https://github.com/user-attachments/assets/e99f8c4e-231c-4775-8871-792fcd5469cb" />
+</p>
 
-## Database
+ - Signing Up:
+<p align="center">
+ <img width="501" height="285" alt="image" src="https://github.com/user-attachments/assets/0ed79085-7c1b-4406-86ec-89e5c656ad0f" /><br />
+ <img width="501" height="285" alt="image" src="https://github.com/user-attachments/assets/848d94be-95f1-42e0-9e72-49ad7794c4f1" /><br />
+ <img width="388" height="285" alt="image" src="https://github.com/user-attachments/assets/5085a52d-8ac5-4dde-b0ec-db570d2d2e2b" /><br />
+ <img width="400" height="285" alt="image" src="https://github.com/user-attachments/assets/82558b5b-19c0-4b6c-b5c3-781b43923aef" />
+</p>
+
+ - Logging In:
+<p align="center">
+ <img width="501" height="285" alt="image" src="https://github.com/user-attachments/assets/0ed79085-7c1b-4406-86ec-89e5c656ad0f" /><br />
+ <img width="501" height="285" alt="image" src="https://github.com/user-attachments/assets/ca2da045-2243-4a72-abe2-b4c3cde89795" /><br /> 
+ <img width="396" height="285" alt="image" src="https://github.com/user-attachments/assets/95e48dd3-75e4-403c-a7b7-2c968186b0e0" />
+</p>
+
+ - Admin/User Panel (Additional Functionality will be Added in Phase 3):
+<p align="center">
+ <img width="441" height="285" alt="image" src="https://github.com/user-attachments/assets/9cdfcc2b-1f18-42fe-bcd3-44a360fb95b2" />
+</p>
+
+ - Reserving Seats
+<p align="center">
+ <img width="441" height="285" alt="image" src="https://github.com/user-attachments/assets/9cdfcc2b-1f18-42fe-bcd3-44a360fb95b2" /><br />
+ <img width="470" height="407" alt="image" src="https://github.com/user-attachments/assets/69fc13c0-2f1d-449b-b86f-d48622282da7" /><br />
+ <img width="420" height="285" alt="image" src="https://github.com/user-attachments/assets/3628c0d1-3fce-48ff-b105-40409e1048cc" />
+</p>
+
+ - Unbooking Seats (Only Booked Seats will be in the Drop-down)
+<p align="center">
+ <img width="441" height="285" alt="image" src="https://github.com/user-attachments/assets/cc098d79-8df9-4b34-9de2-f2bbd8161ddc" /><br />
+ <img width="473" height="285" alt="image" src="https://github.com/user-attachments/assets/222c6868-7e88-45da-b602-78503c3069da" /><br />
+ <img width="430" height="285" alt="image" src="https://github.com/user-attachments/assets/9ba02a8d-0233-4759-b0c1-0a1d62a604ea" />
+</p>
+
+ - Deleting an Account (User Must Enter Correct Password):
+<p align="center">
+ <img width="441" height="285" alt="image" src="https://github.com/user-attachments/assets/d307c686-c40e-4bc7-a064-0bb10af4f7d5" /><br />
+ <img width="501" height="285" alt="image" src="https://github.com/user-attachments/assets/d5702d30-aeeb-4a05-a7eb-3a5780397b19" /><br />
+ <img width="439" height="285" alt="image" src="https://github.com/user-attachments/assets/9153a32b-2503-4f0a-99b9-e5e88d3402af" />
+</p>
+
+
+
+
