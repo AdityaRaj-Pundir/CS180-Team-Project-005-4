@@ -13,6 +13,7 @@ import java.util.*;
 public interface ReservationSystem {
     Object SEATS_LOCK = new Object();
     Object USERS_LOCK = new Object();
+    Object RES_LOCK = new Object();
 
     // Checking if a seat is already reserved
     default boolean isReserved(File file, int seatNumber) {
@@ -662,5 +663,311 @@ public interface ReservationSystem {
         }
 
         System.out.println("Password updated successfully for user: " + username);
+    }
+
+    static void ensureReservationsFile(File resFile) {
+        synchronized (RES_LOCK) {
+            try {
+                File parent = resFile.getParentFile();
+                if (parent != null) parent.mkdirs();
+                if (!resFile.exists()) {
+                    try (var pw = new PrintWriter(new FileWriter(resFile))) {
+                        pw.println("SeatNumber,Username,Date,Time");
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    default boolean reserveAt(File seatsFile, File usersFile, File resFile,
+                              int seatNumber, String username, String date, String time) {
+        ensureReservationsFile(resFile);
+
+        synchronized (SEATS_LOCK) {
+            try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
+                String line = bfr.readLine(); // header
+                int row = 0;
+                boolean found = false;
+                while ((line = bfr.readLine()) != null) {
+                    row++;
+                    String[] data = line.split(",");
+                    int s = Integer.parseInt(data[0]);
+                    if (s == seatNumber) {
+                        found = true;
+                        boolean slotGloballyOpen = Boolean.parseBoolean(data[3]);
+                        if (!slotGloballyOpen) {
+                            return false;
+                        }
+                        break;
+                    }
+                }
+                if (!found) return false;
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+        }
+
+        double price = -1.0;
+        synchronized (SEATS_LOCK) {
+            price = getPrice(seatsFile, seatNumber);
+            if (price < 0) return false;
+        }
+
+        double balance = 0.0;
+        synchronized (USERS_LOCK) {
+            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
+                String line = bfr.readLine();
+                int rowNum = 0;
+                while ((line = bfr.readLine()) != null) {
+                    String[] data = line.split(",");
+                    if (data[0].equalsIgnoreCase(username)) {
+                        balance = Double.parseDouble(data[3]);
+                        break;
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+        }
+
+        if (balance < price) {
+            return false;
+        }
+
+
+        synchronized (RES_LOCK) {
+            try (var bfr = new BufferedReader(new FileReader(resFile))) {
+                String line = bfr.readLine(); // header
+                while ((line = bfr.readLine()) != null) {
+                    String[] data = line.split(",");
+                    int s = Integer.parseInt(data[0]);
+                    String u = data[1];
+                    String d = data[2];
+                    String t = data[3];
+                    if (s == seatNumber && d.equals(date) && t.equals(time)) {
+                        return false; // already reserved at that slot
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+
+
+            try (var pw = new PrintWriter(new FileWriter(resFile, true))) {
+                pw.printf("%d,%s,%s,%s\n", seatNumber, username, date, time);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+        }
+
+
+        synchronized (USERS_LOCK) {
+            var lines = new ArrayList<String>();
+            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
+                String line = bfr.readLine();
+                while (line != null) {
+                    lines.add(line);
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+
+            try (var pw = new PrintWriter(new FileWriter(usersFile, false))) {
+                int rn = 0;
+                for (String line : lines) {
+                    if (rn++ == 0) {
+                        pw.println(line);
+                        continue;
+                    }
+                    String[] data = line.split(",");
+                    if (data[0].equalsIgnoreCase(username)) {
+                        double b = Double.parseDouble(data[3]);
+                        b -= price;
+                        pw.printf("%s,%s,%s,%.1f\n", data[0], data[1], data[2], b);
+                    } else {
+                        pw.println(line);
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    default boolean unreserveAt(File resFile, File usersFile, File seatsFile,
+                                int seatNumber, String username, String date, String time) {
+        ensureReservationsFile(resFile);
+
+        boolean found = false;
+        synchronized (RES_LOCK) {
+            var lines = new ArrayList<String>();
+            try (var bfr = new BufferedReader(new FileReader(resFile))) {
+                String line = bfr.readLine(); // header
+                while ((line = bfr.readLine()) != null) {
+                    lines.add(line);
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+
+            try (var pw = new PrintWriter(new FileWriter(resFile, false))) {
+                pw.println("SeatNumber,Username,Date,Time");
+                for (String line : lines) {
+                    String[] data = line.split(",");
+                    int s = Integer.parseInt(data[0]);
+                    String u = data[1];
+                    String d = data[2];
+                    String t = data[3];
+                    if (!found && s == seatNumber && u.equalsIgnoreCase(username)
+                            && d.equals(date) && t.equals(time)) {
+                        found = true;
+                        double price = getPrice(seatsFile, seatNumber);
+                    } else {
+                        pw.println(line);
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+        }
+
+        if (!found) return false;
+
+        double price = getPrice(seatsFile, seatNumber);
+        synchronized (USERS_LOCK) {
+            var lines = new ArrayList<String>();
+            try (var bfr = new BufferedReader(new FileReader(usersFile))) {
+                String line = bfr.readLine();
+                while (line != null) {
+                    lines.add(line);
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+
+            try (var pw = new PrintWriter(new FileWriter(usersFile, false))) {
+                int rn = 0;
+                for (String line : lines) {
+                    if (rn++ == 0) {
+                        pw.println(line);
+                        continue;
+                    }
+                    String[] data = line.split(",");
+                    if (data[0].equalsIgnoreCase(username)) {
+                        double b = Double.parseDouble(data[3]);
+                        b += price;
+                        pw.printf("%s,%s,%s,%.1f\n", data[0], data[1], data[2], b);
+                    } else {
+                        pw.println(line);
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    default ArrayList<Integer> getOpenSeats(File seatsFile, File resFile, String date, String time) {
+        ensureReservationsFile(resFile);
+        var openSeats = new ArrayList<Integer>();
+
+        var reserved = new HashSet<Integer>();
+        synchronized (RES_LOCK) {
+            try (var bfr = new BufferedReader(new FileReader(resFile))) {
+                String line = bfr.readLine(); // header
+                while ((line = bfr.readLine()) != null) {
+                    String[] data = line.split(",");
+                    int s = Integer.parseInt(data[0]);
+                    String d = data[2];
+                    String t = data[3];
+                    if (d.equals(date) && t.equals(time)) reserved.add(s);
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        synchronized (SEATS_LOCK) {
+            try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
+                String hdr = bfr.readLine();
+                String line = bfr.readLine();
+                while (line != null) {
+                    String[] data = line.split(",");
+                    int s = Integer.parseInt(data[0]);
+                    boolean globalOpen = Boolean.parseBoolean(data[3]);
+                    if (globalOpen && !reserved.contains(s)) openSeats.add(s);
+                    line = bfr.readLine();
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        return openSeats;
+    }
+
+    default ArrayList<String> getUserReservations(File resFile, String username) {
+        ensureReservationsFile(resFile);
+        var out = new ArrayList<String>();
+        synchronized (RES_LOCK) {
+            try (var bfr = new BufferedReader(new FileReader(resFile))) {
+                String line = bfr.readLine(); // header
+                while ((line = bfr.readLine()) != null) {
+                    String[] data = line.split(",");
+                    if (data[1].equalsIgnoreCase(username)) {
+                        out.add(String.format("%s %s - Seat %s", data[2], data[3], data[0]));
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+        return out;
+    }
+
+    default int parseSeatFromReservationString(String s) {
+        try {
+            String[] parts = s.split(" - ");
+            String seatPart = parts[1].trim(); // "Seat N"
+            String[] seatTokens = seatPart.split(" ");
+            return Integer.parseInt(seatTokens[1]);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    default String parseDateFromReservationString(String s) {
+        try {
+            return s.split(" ")[0];
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    default String parseTimeFromReservationString(String s) {
+        try {
+            return s.split(" ")[1];
+        } catch (Exception e) {
+            return "";
+        }
     }
 }
