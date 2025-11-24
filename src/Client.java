@@ -363,8 +363,6 @@ public class Client implements Runnable {
                                 JOptionPane.QUESTION_MESSAGE
                         );
 
-                        System.out.println(password);
-
                         if (password == null) {
                             JOptionPane.showMessageDialog(
                                     null,
@@ -382,7 +380,6 @@ public class Client implements Runnable {
                         writer.flush();
 
                         String output = reader.readLine();
-                        System.out.println(output);
                         if (output.equals("Done")) {
                             JOptionPane.showMessageDialog(
                                     null,
@@ -394,7 +391,6 @@ public class Client implements Runnable {
                             loggedIn = false;
                         } else {
                             String message = reader.readLine();
-                            System.out.println(message);
                             JOptionPane.showMessageDialog(
                                     null,
                                     message,

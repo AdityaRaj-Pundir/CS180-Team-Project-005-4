@@ -2,7 +2,6 @@ import java.net.*;
 import java.io.*;
 import java.util.*;
 import javax.swing.*;
-import java.awt.*;
 
 /**
  * CS 18000 - Team Project
@@ -12,11 +11,11 @@ import java.awt.*;
  * @version 23 November 2025
  */
 
-public class Server {
+public class Server extends SeatReservation {
     public static void main(String[] args) {
         File seatsFile = new File("src/Seats.txt");
         File usersFile = new File("src/Users.txt");
-        var seatReservation = new SeatReservation();
+        var server = new Server();
 
         try (var serverSocket = new ServerSocket(4242);
              var socket = serverSocket.accept();
@@ -52,7 +51,7 @@ public class Server {
                         if (password.isEmpty()) continue;
 
                         var userDatabase = new File("src/Users.txt");
-                        if (!seatReservation.logIn(userDatabase, username, password)) {
+                        if (!server.logIn(userDatabase, username, password)) {
                             writer.println("Invalid");
                             writer.flush();
 
@@ -61,11 +60,11 @@ public class Server {
                             continue;
                         }
 
-                        seatReservation.currentUser = username;
+                        server.currentUser = username;
                         writer.println("Successfully logged in!");
                         writer.flush();
 
-                        writer.printf("Welcome back, %s!\n", seatReservation.currentUser);
+                        writer.printf("Welcome back, %s!\n", server.currentUser);
                         writer.flush();
 
                         loggedIn = true;
@@ -94,7 +93,7 @@ public class Server {
 
                         var newUserDatabase = new File("src/Users.txt");
                         try {
-                            seatReservation.createUser(newUserDatabase, newUsername, newPassword, isAdmin);
+                            server.createUser(newUserDatabase, newUsername, newPassword, isAdmin);
                         } catch (RegistrationException e) {
                             writer.println("Invalid");
                             writer.flush();
@@ -104,11 +103,11 @@ public class Server {
                             continue;
                         }
 
-                        seatReservation.currentUser = newUsername;
+                        server.currentUser = newUsername;
                         writer.println("Signed Up successfully!");
                         writer.flush();
 
-                        writer.printf("Welcome, %s!\n", seatReservation.currentUser);
+                        writer.printf("Welcome, %s!\n", server.currentUser);
                         writer.flush();
 
                         loggedIn = true;
@@ -118,7 +117,7 @@ public class Server {
                         writer.flush();
                 }
 
-                if (loggedIn && !seatReservation.isAdmin(usersFile, seatReservation.currentUser)) {
+                if (loggedIn && !server.isAdmin(usersFile, server.currentUser)) {
                     while (loggedIn) {
                         writer.println("What do you want to do?");
                         writer.flush();
@@ -153,9 +152,9 @@ public class Server {
                                 continue;
                             }
 
-                            if (seatReservation.isOpen(seatsFile, seatNumber)) {
-                                if (!seatReservation.isReserved(seatsFile, seatNumber)) {
-                                    boolean reserved = seatReservation.setReserved(seatsFile, usersFile, seatNumber, true, seatReservation.currentUser);
+                            if (server.isOpen(seatsFile, seatNumber)) {
+                                if (!server.isReserved(seatsFile, seatNumber)) {
+                                    boolean reserved = server.setReserved(seatsFile, usersFile, seatNumber, true, server.currentUser);
 
                                     if (reserved) {
                                         writer.println("Seat reserved successfully!");
@@ -182,7 +181,7 @@ public class Server {
                                 writer.flush();
                             }
                         } else if (nextChoice == 2) {
-                            ArrayList<Integer> userSeats = seatReservation.getReserved(seatsFile, seatReservation.currentUser);
+                            ArrayList<Integer> userSeats = server.getReserved(seatsFile, server.currentUser);
 
                             if (userSeats.isEmpty()) {
                                 writer.println("Invalid");
@@ -211,7 +210,7 @@ public class Server {
                                 continue;
                             }
 
-                            seatReservation.setReserved(seatsFile, usersFile, seatNumber, false, seatReservation.currentUser);
+                            server.setReserved(seatsFile, usersFile, seatNumber, false, server.currentUser);
 
                             writer.println("Seat unbooked successfully!");
                             writer.flush();
@@ -224,9 +223,9 @@ public class Server {
 
                             if (password.equals("Cancel")) continue;
 
-                            seatReservation.deleteUser(usersFile, seatReservation.currentUser, password);
-                            if (!seatReservation.hasUser(usersFile, seatReservation.currentUser)) {
-                                seatReservation.currentUser = "None";
+                            server.deleteUser(usersFile, server.currentUser, password);
+                            if (!server.hasUser(usersFile, server.currentUser)) {
+                                server.currentUser = "None";
                                 loggedIn = false;
 
                                 writer.println("Done");
@@ -242,7 +241,7 @@ public class Server {
                             }
                         }
                     }
-                } else if (loggedIn && seatReservation.isAdmin(usersFile, seatReservation.currentUser)) {
+                } else if (loggedIn && server.isAdmin(usersFile, server.currentUser)) {
                     while (loggedIn) {
                         writer.println("What do you want to do?");
                         writer.flush();
@@ -283,9 +282,9 @@ public class Server {
                                 continue;
                             }
 
-                            if (seatReservation.isOpen(seatsFile, seatNumber)) {
-                                if (!seatReservation.isReserved(seatsFile, seatNumber)) {
-                                    boolean reserved = seatReservation.setReserved(seatsFile, usersFile, seatNumber, true, seatReservation.currentUser);
+                            if (server.isOpen(seatsFile, seatNumber)) {
+                                if (!server.isReserved(seatsFile, seatNumber)) {
+                                    boolean reserved = server.setReserved(seatsFile, usersFile, seatNumber, true, server.currentUser);
 
                                     if (reserved) {
                                         writer.println("Seat reserved successfully!");
@@ -312,7 +311,7 @@ public class Server {
                                 writer.flush();
                             }
                         } else if (nextChoice == 2) {
-                            ArrayList<Integer> userSeats = seatReservation.getReserved(seatsFile, seatReservation.currentUser);
+                            ArrayList<Integer> userSeats = server.getReserved(seatsFile, server.currentUser);
 
                             if (userSeats.isEmpty()) {
                                 writer.println("Invalid");
@@ -341,7 +340,7 @@ public class Server {
                                 continue;
                             }
 
-                            seatReservation.setReserved(seatsFile, usersFile, seatNumber, false, seatReservation.currentUser);
+                            server.setReserved(seatsFile, usersFile, seatNumber, false, server.currentUser);
 
                             writer.println("Seat unbooked successfully!");
                             writer.flush();
@@ -354,10 +353,10 @@ public class Server {
 
                             if (password.equals("Cancel")) continue;
 
-                            seatReservation.deleteUser(usersFile, seatReservation.currentUser, password);
+                            server.deleteUser(usersFile, server.currentUser, password);
 
-                            if (!seatReservation.hasUser(usersFile, seatReservation.currentUser)) {
-                                seatReservation.currentUser = "None";
+                            if (!server.hasUser(usersFile, server.currentUser)) {
+                                server.currentUser = "None";
                                 loggedIn = false;
 
                                 writer.println("Done");
@@ -372,9 +371,9 @@ public class Server {
                                 continue;
                             }
                         } else if (nextChoice == 5) {
-                            seatReservation.printReservedSeats(seatsFile);
+                            server.printReservedSeats(seatsFile);
                         } else if (nextChoice == 6) {
-                            seatReservation.printUsers(usersFile);
+                            server.printUsers(usersFile);
                         }
                     }
                 }
