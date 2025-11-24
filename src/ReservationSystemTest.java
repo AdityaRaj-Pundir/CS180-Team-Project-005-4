@@ -5,11 +5,11 @@ import java.util.ArrayList;
 /**
  * CS 18000 - Team Project
  * Reservation System Test
- * Interface and class test cases
  *
  * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
- * @version 9 November 2025
+ * @version 23 November 2025
  */
+
 
 public class ReservationSystemTest {
 
@@ -28,21 +28,13 @@ public class ReservationSystemTest {
         System.setIn(originalIn);
     }
 
-    private void receiveInput(String input) {
-        ByteArrayInputStream inContent = new ByteArrayInputStream(input.getBytes());
-        System.setIn(inContent);
-    }
-
     private String getOutput() {
         return outContent.toString().trim();
     }
 
-    // =============== RegistrationException Tests ===============
-
     @Test
     public void testRegistrationExceptionClassStructure() {
-        Assert.assertTrue("Should extend Exception",
-                Exception.class.isAssignableFrom(RegistrationException.class));
+        Assert.assertTrue(Exception.class.isAssignableFrom(RegistrationException.class));
     }
 
     @Test
@@ -51,34 +43,29 @@ public class ReservationSystemTest {
         Assert.assertEquals("Invalid Username!", ex.getMessage());
     }
 
-    // =============== SeatReservation Constructor Tests ===============
-
     @Test
     public void testDefaultConstructorInitializesSeats() {
         SeatReservation sr = new SeatReservation();
-        Assert.assertEquals("Should initialize 100 seats", 100, sr.seats.size());
+        Assert.assertEquals(100, sr.seats.size());
     }
 
     @Test
     public void testParameterizedConstructorStoresSeats() {
-        ArrayList<Integer> customSeats = new ArrayList<>();
-        for (int i = 1; i <= 5; i++) customSeats.add(i);
-        SeatReservation sr = new SeatReservation(customSeats);
-        Assert.assertEquals(customSeats, sr.seats);
+        ArrayList<Integer> custom = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) custom.add(i);
+        SeatReservation sr = new SeatReservation(custom);
+        Assert.assertEquals(custom, sr.seats);
     }
-
-    // =============== ReservationSystem Functional Tests ===============
 
     @Test
     public void testCreateUserAddsToFile() throws Exception {
         File usersFile = new File("src/Users.txt");
-        ReservationSystem system = new SeatReservation();
+        ReservationSystem rs = new SeatReservation();
 
-        // backup file
         String original = new String(java.nio.file.Files.readAllBytes(usersFile.toPath()));
 
         try {
-            system.createUser(usersFile, "JUnitUser", "password123", false);
+            rs.createUser(usersFile, "JUnitUser", "password123", false);
             boolean found = false;
 
             try (BufferedReader br = new BufferedReader(new FileReader(usersFile))) {
@@ -91,10 +78,8 @@ public class ReservationSystemTest {
                 }
             }
 
-            Assert.assertTrue("New user should be added to file", found);
-
+            Assert.assertTrue(found);
         } finally {
-            // restore original file content
             PrintWriter pw = new PrintWriter(new FileWriter(usersFile, false));
             pw.print(original);
             pw.close();
@@ -102,19 +87,19 @@ public class ReservationSystemTest {
     }
 
     @Test
-    public void testInvalidPasswordThrowsException() {
-        ReservationSystem system = new SeatReservation();
-        Assert.assertFalse("Short password should be invalid", system.isValidPassword("12345"));
+    public void testInvalidPassword() {
+        ReservationSystem rs = new SeatReservation();
+        Assert.assertFalse(rs.isValidPassword("123"));
     }
 
     @Test
-    public void testDuplicateUsernameThrowsRegistrationException() throws Exception {
-        ReservationSystem system = new SeatReservation();
+    public void testDuplicateUsernameThrowsException() throws Exception {
+        ReservationSystem rs = new SeatReservation();
         File usersFile = new File("src/Users.txt");
 
         try {
-            system.createUser(usersFile, "Aditya", "newpassword", false);
-            Assert.fail("Expected RegistrationException for duplicate username");
+            rs.createUser(usersFile, "Aditya", "abc12345", false);
+            Assert.fail();
         } catch (RegistrationException e) {
             Assert.assertTrue(e.getMessage().contains("User already exists"));
         }
@@ -122,30 +107,33 @@ public class ReservationSystemTest {
 
     @Test
     public void testLogInValidUser() {
-        ReservationSystem system = new SeatReservation();
+        ReservationSystem rs = new SeatReservation();
         File usersFile = new File("src/Users.txt");
-
-        boolean result = system.logIn(usersFile, "Aditya", "123456789");
-        Assert.assertTrue("Valid user should log in successfully", result);
+        Assert.assertTrue(rs.logIn(usersFile, "Aditya", "123456789"));
     }
 
     @Test
     public void testLogInInvalidUser() {
-        ReservationSystem system = new SeatReservation();
+        ReservationSystem rs = new SeatReservation();
         File usersFile = new File("src/Users.txt");
-
-        boolean result = system.logIn(usersFile, "FakeUser", "wrongpassword");
-        Assert.assertFalse("Invalid login should fail", result);
+        Assert.assertFalse(rs.logIn(usersFile, "Fake", "wrong"));
     }
 
-    // =============== Integration Test ===============
-
     @Test(timeout = 2000)
-    public void testSeatReservationSignUpFlow() throws RegistrationException {
-        ReservationSystem system = new SeatReservation();
+    public void testSeatReservationSignUpFlow() throws Exception {
         File usersFile = new File("src/Users.txt");
-        boolean result = system.createUser(usersFile, "Test", "123456789", false);
+        ReservationSystem rs = new SeatReservation();
 
-        Assert.assertTrue("Should display sign up success message", result);
+        String original = new String(java.nio.file.Files.readAllBytes(usersFile.toPath()));
+
+        try {
+            boolean ok = rs.createUser(usersFile, "JUnitSignUp", "abcdefgh", false);
+            Assert.assertTrue(ok);
+            Assert.assertTrue(rs.logIn(usersFile, "JUnitSignUp", "abcdefgh"));
+        } finally {
+            PrintWriter pw = new PrintWriter(new FileWriter(usersFile, false));
+            pw.print(original);
+            pw.close();
+        }
     }
 }

@@ -1,27 +1,25 @@
 import org.junit.Test;
 import static org.junit.Assert.*;
 
+/**
+ * CS 18000 - Team Project
+ * Client Test
+ *
+ * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
+ * @version 23 November 2025
+ */
+
 public class TestReservationClient {
 
     @Test
+    public void testClientImplementsRunnable() {
+        Client c = new Client();
+        assertTrue(c instanceof Runnable);
+    }
+
+    @Test
     public void testClientConstructor() {
-        // TODO: Replace with the actual client constructor signature
-        // Example:
-        // ReservationClient client = new ReservationClient("localhost", 5555);
-        // assertNotNull(client);
-    }
-
-    @Test
-    public void testClientMessageFormatting() {
-        // TODO: When client methods are available, test message formatting:
-        // String msg = client.buildLoginRequest("user", "pass");
-        // assertEquals("LOGIN,user,pass", msg);
-    }
-
-    @Test
-    public void testClientParsingResponse() {
-        // TODO: After push:
-        // String resp = client.parse("OK:Success");
-        // assertEquals("Success", resp);
+        Client c = new Client();
+        assertNotNull(c);
     }
 }

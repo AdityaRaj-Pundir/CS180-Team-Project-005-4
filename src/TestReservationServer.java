@@ -1,36 +1,39 @@
 import org.junit.Test;
 import static org.junit.Assert.*;
-import java.io.*;
+import java.lang.reflect.Method;
+
+/**
+ * CS 18000 - Team Project
+ * Server Test
+ *
+ * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
+ * @version 23 November 2025
+ */
 
 public class TestReservationServer {
 
     @Test
-    public void testServerConstructor() {
-        // TODO: Change constructor based  implementation
-        // Example:
-        // ReservationServer server = new ReservationServer(5555, new SeatReservation());
-        // assertNotNull(server);
+    public void testServerIsSubclassOfSeatReservation() {
+        Server s = new Server();
+        assertTrue(s instanceof SeatReservation);
     }
 
     @Test
-    public void testServerImplementsInterface() {
-        // TODO: When server is pushed, ensure:
-        // assertTrue(server instanceof ReservationServerInterface);
+    public void testServerImplementsReservationSystem() {
+        Server s = new Server();
+        assertTrue(s instanceof ReservationSystem);
     }
 
     @Test
-    public void testServerHasSeatReservationAttached() {
-        // TODO: After code is pushed, test that server stores the backend reference correctly
-        // Example:
-        // SeatReservation sr = new SeatReservation();
-        // ReservationServer server = new ReservationServer(5555, sr);
-        // assertEquals(sr, server.getReservationSystem());
+    public void testServerHasMainMethod() throws Exception {
+        Method m = Server.class.getMethod("main", String[].class);
+        assertNotNull(m);
     }
 
     @Test
-    public void testServerNonIOHelperMethods() {
-        // TODO: Sample Methods like:
-        // handleRequest(), parseMessage(), buildResponse()
-        // Add tests here when code is pushed.
+    public void testServerInitialState() {
+        Server s = new Server();
+        assertEquals("None", s.currentUser);
+        assertEquals(100, s.seats.size());
     }
 }
