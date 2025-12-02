@@ -1,4 +1,4 @@
-# CS 18000 Team Project - Restaurant Seat Reservation System
+# CS 18000 Team Project - Cinema Seat Reservation System
 ### Team:
 - Aditya Raj Pundir
 - Advait Bharathulwar
