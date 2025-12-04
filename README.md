@@ -281,7 +281,7 @@ For Phase 3, we have addressed the following requirements:
 
 - [x] For applications such as ticket sales - the server side should be able to set prices.
 
-- [ ] Prices should be allowed to be variable - such as for preferred seating
+- [x] Prices should be allowed to be variable - such as for preferred seating
 
 - [x] Payment processing
 
