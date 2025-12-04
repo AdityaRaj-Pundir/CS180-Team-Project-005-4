@@ -6,7 +6,7 @@ import java.io.*;
 
 /**
  * CS 18000 - Team Project
- * Client
+ * Client class handling the GUI shown to the user
  *
  * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
  * @version 3 December 2025
@@ -15,7 +15,6 @@ import java.io.*;
 public class Client implements Runnable {
     String currentUser = "None";
     boolean loggedIn;
-
 
 
     JPanel functionContainer;
@@ -691,7 +690,7 @@ public class Client implements Runnable {
                     isAdmin = true;
                 }
 
-                if(signUp(username, password, isAdmin)) {
+                if (signUp(username, password, isAdmin)) {
                     JOptionPane.showMessageDialog(
                             null,
                             "Successfully signed up!",
