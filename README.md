@@ -233,3 +233,77 @@ For Phase 2, we have addressed the following requirements:
 - [x] Users can make multiple bookings
 
 - [ ] Users can schedule out up to 3 months
+
+# Phase 3
+For phase 3, we updated all our methods to switch from using simple GUIs to complex GUIs.
+
+## Updated Classes
+### Client
+**Implemented Interface(s):** Runnable
+
+Shows a GUI to the user and takes in input from the user. Communicates with the server to perform operations on the database.
+
+### Server
+**Implemented Interface(s):** ReservationSystem
+
+Handles communication between the Client-side GUI and the database. No communication happens directly between the Client-side GUI and the database.
+
+### Functionality requirements:
+For Phase 3, we have addressed the following requirements:
+
+- [x] User accounts (Logging in to make a reservation requires a user account)
+
+- [x] New user account creation
+
+- [x] Password protected login
+
+- [x] Account deletion
+
+- [ ] Ability to select a day for the reservation
+
+- [ ] Ability to select a time for the reservation
+
+- [x] Ability to view all open seats at the given time
+
+- [x] Ability to book varying party sizes
+
+- [x] View pricing - if applicable
+
+- [x] Cancel reservations
+
+- [x] Server side (management) features
+
+- [ ] Set hours of operation
+
+- [x] Set seating arrangement
+
+- [ ] Lock out sections for special events
+
+- [x] For applications such as ticket sales - the server side should be able to set prices.
+
+- [ ] Prices should be allowed to be variable - such as for preferred seating
+
+- [x] Payment processing
+
+- [x] For applications such as ticket sales - the USER should be able to checkout
+
+- [x] Client should display a seating chart
+
+- [x] Interaction can be through the chart itself or a separate drop down style menu.
+
+- [ ] Users should be able to schedule out up to 7 days.
+
+## Teams of 5 additional requirements:
+
+### Real time tracking
+- [ ] Time should progress in real time as the server is running, limiting what can be booked by users
+### Variable pricing
+- [ ] If applicable prices can change as time passes or as demand increases
+
+- [x] Full interactable visual display of reservation area.
+
+- [x] User can click on tables/seats to make reservation.
+
+- [x] Users can make multiple bookings
+
+- [ ] Users can schedule out up to 3 months
