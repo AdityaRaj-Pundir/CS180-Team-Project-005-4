@@ -485,10 +485,10 @@ public class Server implements ReservationSystem {
             }
         }
 
-        var reservedSeats = getReserved(new File("src/Seats.txt"), username);
+        var reservedSeats = getReserved(new File("src/Database/Seats.txt"), username);
 
         for (int seatNumber : reservedSeats) {
-            setReserved(new File("src/Seats.txt"), file, seatNumber, false, username);
+            setReserved(new File("src/Database/Seats.txt"), file, seatNumber, false, username);
         }
 
         // Overwriting
@@ -610,9 +610,9 @@ public class Server implements ReservationSystem {
     }
 
     public static void main(String[] args) {
-        File seatsFile = new File("src/Seats.txt");
-        File usersFile = new File("src/Users.txt");
-        File layoutFile = new File("src/Layout.txt");
+        File seatsFile = new File("src/Database/Seats.txt");
+        File usersFile = new File("src/Database/Users.txt");
+        File layoutFile = new File("src/Database/Layout.txt");
         var server = new Server();
 
         Socket socket = null;

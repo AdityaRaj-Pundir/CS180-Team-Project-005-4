@@ -1,0 +1,11 @@
+SeatNumber,Price,Reserved,Open,User
+1,20.0,false,true,None
+2,55.0,false,true,None
+3,20.0,false,true,None
+4,20.0,false,true,None
+5,20.0,false,true,None
+6,20.0,false,true,None
+7,20.0,false,true,None
+8,20.0,false,true,None
+9,20.0,false,true,None
+10,20.0,false,true,None
