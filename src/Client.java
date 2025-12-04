@@ -60,7 +60,7 @@ public class Client implements Runnable {
     }
 
     public void run() {
-        JFrame frame = new JFrame("Client");
+        JFrame frame = new JFrame("Seat Reservation System");
         Container content = frame.getContentPane();
 
         content.setLayout(new BorderLayout());
@@ -595,6 +595,7 @@ public class Client implements Runnable {
                     passwordField.setText("");
 
                     currentUser = username;
+                    frame.setTitle(String.format("Welcome back, %s!", currentUser));
 
                     if (isAdmin(username)) {
                         userPanel.add(setPricesButton);
@@ -714,6 +715,7 @@ public class Client implements Runnable {
                     passwordField.setText("");
 
                     currentUser = username;
+                    frame.setTitle(String.format("Welcome, %s!", currentUser));
 
                     if (isAdmin(username)) {
                         userPanel.add(setPricesButton);
@@ -760,6 +762,7 @@ public class Client implements Runnable {
                 logout();
                 loggedIn = false;
                 currentUser = "None";
+                frame.setTitle("Seat Reservation System");
 
                 topPanel.remove(headline);
                 headline = new JLabel("Welcome to the Seat Reservation System!");
