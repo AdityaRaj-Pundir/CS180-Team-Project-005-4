@@ -1,435 +1,1129 @@
-import java.net.*;
-import java.io.*;
-import java.util.*;
+import java.awt.event.*;
 import javax.swing.*;
 import java.awt.*;
+import java.net.*;
+import java.io.*;
 
 /**
  * CS 18000 - Team Project
  * Client
  *
  * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
- * @version 23 November 2025
+ * @version 3 December 2025
  */
 
 public class Client implements Runnable {
-    public static void main(String[] args) {
-        Client client = new Client();
-        Thread newThread = new Thread(client);
+    String currentUser = "None";
+    boolean loggedIn;
 
-        newThread.start();
+
+
+    JPanel functionContainer;
+
+    JButton logInButton;
+    JButton signUpButton;
+    JButton logOutButton;
+    JButton reserveButton;
+    JButton unbookButton;
+    JButton deleteButton;
+    JButton accountInfoButton;
+    JButton setPricesButton;
+    JButton changeLayoutButton;
+
+    JLabel headline;
+    JLabel message;
+
+    JTextField usernameField;
+    JTextField passwordField;
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Client());
+    }
+
+    public Client() {
+        logInButton = new JButton("Log In");
+        signUpButton = new JButton("Sign Up");
+        logOutButton = new JButton("Log Out");
+        reserveButton = new JButton("Reserve a Seat");
+        unbookButton = new JButton("Unbook a Seat");
+        deleteButton = new JButton("Delete Account");
+        setPricesButton = new JButton("Set Seat Prices");
+        accountInfoButton = new JButton("Account Information");
+        changeLayoutButton = new JButton("Change Seat Arrangement");
+        message = new JLabel("No actions chosen", 0);
+
+        usernameField = new JTextField("", 10);
+        passwordField = new JTextField("", 10);
+
+        functionContainer = new JPanel();
+
+        loggedIn = false;
     }
 
     public void run() {
-        try (var socket = new Socket("localhost", 4242);
-             var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-             var writer = new PrintWriter(socket.getOutputStream())) {
+        JFrame frame = new JFrame("Client");
+        Container content = frame.getContentPane();
 
-            writer.flush();
-            boolean loggedIn = false;
+        content.setLayout(new BorderLayout());
 
-            while (!loggedIn) {
-                String prompt = reader.readLine();
-                String[] options = {"Log In", "Sign Up"};
-                int response = JOptionPane.showOptionDialog(
-                        null,
-                        prompt,
-                        "Client",
-                        JOptionPane.DEFAULT_OPTION,
-                        JOptionPane.QUESTION_MESSAGE,
-                        null,
-                        options,
-                        options[0]
-                );
+        frame.setSize(1080, 720);
+        frame.setLocationRelativeTo(null);
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setVisible(true);
 
-                writer.println(response);
-                writer.flush();
+        JPanel topPanel = new JPanel();
+        JPanel topContainer = new JPanel();
+        headline = new JLabel("Welcome to the Seat Reservation System!");
+        topPanel.add(headline);
 
-                String path = reader.readLine();
-                switch (path) {
-                    case "1":
-                        String usernamePrompt = reader.readLine();
-                        String username = JOptionPane.showInputDialog(
-                                null,
-                                usernamePrompt,
-                                "Client",
-                                JOptionPane.QUESTION_MESSAGE
-                        );
+        JPanel leftPanel = new JPanel();
+        JPanel rightPanel = new JPanel();
+        JPanel bottomPanel = new JPanel();
 
-                        if (username == null || username.isEmpty()) {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "Invalid Input!",
-                                    "Error",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
+        JPanel centerPanel = new JPanel();
+        JPanel centerContainer = new JPanel();
+        JPanel usernameFieldContainer = new JPanel();
+        JPanel passwordFieldContainer = new JPanel();
+        JPanel buttonsContainer = new JPanel();
+        centerContainer.setLayout(new BorderLayout());
+        usernameFieldContainer.add(new JLabel("Username: "));
+        usernameFieldContainer.add(usernameField);
+        centerContainer.add(usernameFieldContainer, BorderLayout.NORTH);
+        passwordFieldContainer.add(new JLabel("Password: "));
+        passwordFieldContainer.add(passwordField);
+        centerContainer.add(passwordFieldContainer);
+        buttonsContainer.add(signUpButton);
+        buttonsContainer.add(logInButton);
+        centerContainer.add(buttonsContainer, BorderLayout.SOUTH);
 
-                            writer.println("");
-                            writer.flush();
-                            continue;
-                        }
+        JPanel userPanel = new JPanel();
+        userPanel.add(reserveButton);
 
-                        writer.println(username);
-                        writer.flush();
+        reserveButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                topPanel.remove(headline);
+                headline = new JLabel("Reserve Seats: Red - Booked; Green - Open; Yellow - Your Reserved Seats");
+                topPanel.add(headline);
+                centerContainer.remove(message);
+                centerContainer.remove(functionContainer);
+                message = new JLabel("(---------------------------------------" +
+                        " Movie Screen " +
+                        "---------------------------------------)", 0);
+                centerContainer.add(message);
 
-                        String passwordPrompt = reader.readLine();
+                functionContainer = new JPanel();
+                functionContainer.setLayout(new GridLayout(0, getColumns(), 10, 25));
+                for (int i = 0; i < 100; i++) {
+                    int num = i + 1;
+                    JButton currentButton = new JButton(num + "");
 
-                        String password = JOptionPane.showInputDialog(
-                                null,
-                                passwordPrompt,
-                                "Client",
-                                JOptionPane.QUESTION_MESSAGE
-                        );
+                    currentButton.setOpaque(true);
+                    currentButton.setBorderPainted(false);
 
-                        if (password == null || password.isEmpty()) {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "Invalid Input!",
-                                    "Error",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
-
-                            writer.println("");
-                            writer.flush();
-                            continue;
-                        }
-
-                        writer.println(password);
-                        writer.flush();
-
-                        String next = reader.readLine();
-                        if (next.equals("Invalid")) {
-                            String message = reader.readLine();
-                            throw new RegistrationException(message);
+                    if (isReserved(num)) {
+                        if (reservedBy(num).equals(currentUser)) {
+                            currentButton.setBackground(Color.YELLOW);
                         } else {
-                            String title = reader.readLine();
+                            currentButton.setBackground(Color.RED);
+                        }
+                    } else {
+                        currentButton.setBackground(Color.GREEN);
+                    }
 
-                            JOptionPane.showMessageDialog(
+                    currentButton.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
+                            double price = getPrice(num);
+
+                            if (isReserved(num)) {
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        String.format("Sorry! Seat %d has already been reserved!", num),
+                                        "Error",
+                                        JOptionPane.ERROR_MESSAGE
+                                );
+                                return;
+                            }
+
+                            int ch = JOptionPane.showConfirmDialog(
                                     null,
-                                    next,
-                                    title,
-                                    JOptionPane.INFORMATION_MESSAGE
+                                    String.format("Are you sure you want to reserve Seat %d for $%.1f?", num, price),
+                                    "Reserve Seat?",
+                                    JOptionPane.YES_NO_OPTION
                             );
 
-                            loggedIn = true;
+                            if (ch == JOptionPane.YES_OPTION) {
+                                if (setReserved(num)) {
+                                    JOptionPane.showMessageDialog(
+                                            null,
+                                            "Reserved Seat Successfully!",
+                                            "Success!",
+                                            JOptionPane.INFORMATION_MESSAGE
+                                    );
+
+                                    currentButton.setBackground(Color.YELLOW);
+                                    content.revalidate();
+                                    content.repaint();
+                                } else {
+                                    JOptionPane.showMessageDialog(
+                                            null,
+                                            "Sorry! Couldn't reserve this seat. Not enough balance!",
+                                            "Error",
+                                            JOptionPane.ERROR_MESSAGE
+                                    );
+                                }
+                            } else {
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        "Cancelled reserving this seat",
+                                        "Cancelled Operation",
+                                        JOptionPane.INFORMATION_MESSAGE
+                                );
+                            }
                         }
+                    });
 
-                        break;
-                    case "2":
-                        String newUsernamePrompt = reader.readLine();
-                        String newUsername = JOptionPane.showInputDialog(
-                                null,
-                                newUsernamePrompt,
-                                "Client",
-                                JOptionPane.QUESTION_MESSAGE
-                        );
-
-                        if (newUsername == null || newUsername.isEmpty()) {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "Invalid Input!",
-                                    "Error",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
-
-                            writer.println("");
-                            writer.flush();
-                            continue;
-                        }
-
-                        writer.println(newUsername);
-                        writer.flush();
-
-                        String newPasswordPrompt = reader.readLine();
-                        String newPassword = JOptionPane.showInputDialog(
-                                null,
-                                newPasswordPrompt,
-                                "Client",
-                                JOptionPane.QUESTION_MESSAGE
-                        );
-
-                        if (newPassword == null || newPassword.isEmpty()) {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "Invalid Input!",
-                                    "Error",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
-
-                            writer.println("");
-                            writer.flush();
-                            continue;
-                        }
-
-                        writer.println(newPassword);
-                        writer.flush();
-
-                        String adminPrompt = reader.readLine();
-                        int admin = JOptionPane.showConfirmDialog(
-                                null,
-                                adminPrompt,
-                                "Client",
-                                JOptionPane.YES_NO_OPTION
-                        );
-
-                        writer.println(admin);
-                        writer.flush();
-
-                        String invalid = reader.readLine();
-                        if (invalid.equals("Invalid")) {
-                            String message = reader.readLine();
-                            throw new RegistrationException(message);
-                        } else {
-                            String title = reader.readLine();
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    invalid,
-                                    title,
-                                    JOptionPane.INFORMATION_MESSAGE
-                            );
-
-                            loggedIn = true;
-                            break;
-                        }
-                    default:
-                        JOptionPane.showMessageDialog(
-                                null,
-                                "Invalid Input!",
-                                "Error",
-                                JOptionPane.ERROR_MESSAGE
-                        );
+                    functionContainer.add(currentButton);
                 }
+
+                centerContainer.add(functionContainer, BorderLayout.SOUTH);
+
+                content.revalidate();
+                content.repaint();
             }
+        });
 
-            while (loggedIn) {
-                String prompt = reader.readLine();
-                int numberOfOptions = Integer.parseInt(reader.readLine());
+        userPanel.add(unbookButton);
+        unbookButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                topPanel.remove(headline);
+                headline = new JLabel("Unbook a Seat");
+                topPanel.add(headline);
 
-                var listOfOptions = new ArrayList<String>();
-                for (int i = 0; i < numberOfOptions; i++) {
-                    listOfOptions.add(reader.readLine());
+                centerContainer.remove(message);
+                centerContainer.remove(functionContainer);
+
+                functionContainer = new JPanel(new GridLayout(0, getColumns(), 10, 25));
+                int[] seatNumberArray = getSeats(currentUser);
+
+                int count = 0;
+                for (int i = 1; i <= 100; i++) {
+                    JButton unbookSeatsButtons;
+                    int index = count;
+
+                    if (count < seatNumberArray.length && i == seatNumberArray[count]) {
+                        unbookSeatsButtons = new JButton(seatNumberArray[count] + "");
+                        unbookSeatsButtons.setBackground(Color.YELLOW);
+                        count++;
+                    } else {
+                        unbookSeatsButtons = new JButton("");
+                        unbookSeatsButtons.setBackground(Color.LIGHT_GRAY);
+                    }
+
+                    unbookSeatsButtons.setOpaque(true);
+                    unbookSeatsButtons.setBorderPainted(false);
+
+                    int seatNumber = i;
+                    unbookSeatsButtons.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
+                            if (unbookSeatsButtons.getText().isEmpty()) {
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        "Sorry! You haven't booked this seat!",
+                                        "Error",
+                                        JOptionPane.ERROR_MESSAGE
+                                );
+                                return;
+                            }
+
+                            int ch = JOptionPane.showConfirmDialog(
+                                    null,
+                                    "Are you sure you want to unbook your seat?",
+                                    "Reserve Seat?",
+                                    JOptionPane.YES_NO_OPTION
+                            );
+
+                            if (ch == JOptionPane.YES_OPTION) {
+                                if (unbook(seatNumber)) {
+                                    JOptionPane.showMessageDialog(
+                                            null,
+                                            "Unbooked Seat Successfully!",
+                                            "Success!",
+                                            JOptionPane.INFORMATION_MESSAGE
+                                    );
+
+                                    unbookSeatsButtons.setBackground(Color.LIGHT_GRAY);
+                                    unbookSeatsButtons.setText("");
+                                } else {
+                                    JOptionPane.showMessageDialog(
+                                            null,
+                                            "Sorry! Couldn't unbook this seat!",
+                                            "Error",
+                                            JOptionPane.ERROR_MESSAGE
+                                    );
+                                }
+                            } else {
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        "Cancelled unbooking this seat",
+                                        "Cancelled Operation",
+                                        JOptionPane.INFORMATION_MESSAGE
+                                );
+                            }
+                        }
+                    });
+
+                    functionContainer.add(unbookSeatsButtons);
                 }
 
-                Object[] optionsArray = listOfOptions.toArray();
+                centerContainer.add(functionContainer, BorderLayout.SOUTH);
 
-                String choice = (String) JOptionPane.showInputDialog(
-                        null,
-                        prompt,
-                        "Client",
-                        JOptionPane.QUESTION_MESSAGE,
-                        null,
-                        optionsArray,
-                        optionsArray[0]
-                );
+                message = new JLabel("(---------------------------------------" +
+                        " Unbook Seats " +
+                        "---------------------------------------)", 0);
+                centerContainer.add(message);
 
-                if (choice == null) {
+                content.revalidate();
+                content.repaint();
+            }
+        });
+
+        userPanel.add(deleteButton);
+        deleteButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                topPanel.remove(headline);
+                headline = new JLabel("Delete your Account?");
+                topPanel.add(headline);
+                centerContainer.remove(functionContainer);
+
+                functionContainer = new JPanel();
+
+                functionContainer.add(new JLabel("Password: "));
+                JTextField deletePassword = new JTextField("", 10);
+                functionContainer.add(deletePassword);
+                JButton confirmButton = new JButton("Delete?");
+                functionContainer.add(confirmButton);
+
+                confirmButton.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        String confirmPassword = deletePassword.getText();
+                        if (logIn(currentUser, confirmPassword)) {
+                            int ch = JOptionPane.showConfirmDialog(
+                                    null,
+                                    "Are you sure you want to delete your account?",
+                                    "Confirm Deletion",
+                                    JOptionPane.YES_NO_OPTION
+                            );
+
+                            if (ch == JOptionPane.YES_OPTION) {
+                                deleteUser(currentUser, confirmPassword);
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        "Deleted Account Successfully!",
+                                        "Success!",
+                                        JOptionPane.INFORMATION_MESSAGE
+                                );
+
+                                logout();
+                                loggedIn = false;
+
+                                currentUser = "None";
+
+                                topPanel.remove(headline);
+                                headline = new JLabel("Welcome to the Seat Reservation System!");
+                                topPanel.add(headline);
+
+                                centerPanel.remove(centerContainer);
+                                centerContainer.removeAll();
+
+                                centerContainer.add(usernameFieldContainer, BorderLayout.NORTH);
+                                centerContainer.add(passwordFieldContainer);
+                                centerContainer.add(buttonsContainer, BorderLayout.SOUTH);
+
+                                centerPanel.add(centerContainer);
+
+                                bottomPanel.remove(logOutButton);
+
+                                content.revalidate();
+                                content.repaint();
+                                return;
+                            } else {
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        "Cancelled Account Deletion",
+                                        "Cancelled",
+                                        JOptionPane.INFORMATION_MESSAGE
+                                );
+                            }
+                        } else {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Incorrect Password!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+                        }
+                    }
+                });
+
+                centerContainer.add(functionContainer, BorderLayout.SOUTH);
+
+                centerContainer.remove(message);
+                message = new JLabel("Delete", 0);
+                centerContainer.add(message);
+
+                content.revalidate();
+                content.repaint();
+            }
+        });
+
+        userPanel.add(accountInfoButton);
+        accountInfoButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                topPanel.remove(headline);
+                headline = new JLabel("Account Information");
+                topPanel.add(headline);
+                centerContainer.remove(functionContainer);
+
+                functionContainer = new JPanel();
+                functionContainer.setLayout(new GridLayout(3, 1));
+
+                JLabel usernameInfo = new JLabel(String.format("Username: %s", currentUser), 0);
+                JLabel balanceInfo = new JLabel(String.format("Balance: $%.1f", getBalance(currentUser)), 0);
+                functionContainer.add(usernameInfo);
+                functionContainer.add(balanceInfo);
+                JButton topUpButton = new JButton("Recharge Balance");
+                JPanel buttonContainer = new JPanel();
+                buttonContainer.add(topUpButton);
+                functionContainer.add(buttonContainer);
+
+                topUpButton.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        String input = JOptionPane.showInputDialog(
+                                null,
+                                "How much money do you want to add?",
+                                "Recharge Balance",
+                                JOptionPane.QUESTION_MESSAGE
+                        );
+
+                        if (input == null) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Cancelled recharging balance",
+                                    "Cancelled Operation",
+                                    JOptionPane.INFORMATION_MESSAGE
+                            );
+
+                            return;
+                        }
+
+                        double toAdd = Double.parseDouble(input);
+                        recharge(currentUser, toAdd);
+
+                        balanceInfo.setText(String.format("Balance: $%.1f", getBalance(currentUser)));
+
+                        content.revalidate();
+                        content.repaint();
+                    }
+                });
+
+                centerContainer.add(functionContainer, BorderLayout.SOUTH);
+
+                centerContainer.remove(message);
+                message = new JLabel("Account Information", 0);
+                centerContainer.add(message);
+
+                content.revalidate();
+                content.repaint();
+            }
+        });
+
+        setPricesButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                topPanel.remove(headline);
+                headline = new JLabel("Change Prices for Seats");
+                topPanel.add(headline);
+                centerContainer.remove(message);
+                centerContainer.remove(functionContainer);
+                message = new JLabel("(---------------------------------------" +
+                        " Change Price " +
+                        "---------------------------------------)", 0);
+                centerContainer.add(message);
+
+                functionContainer = new JPanel();
+                functionContainer.setLayout(new GridLayout(0, getColumns(), 10, 25));
+                for (int i = 0; i < 100; i++) {
+                    int num = i + 1;
+                    JButton currentButton = new JButton(num + "");
+
+                    currentButton.setOpaque(true);
+                    currentButton.setBorderPainted(false);
+
+                    if (isReserved(num)) {
+                        if (reservedBy(num).equals(currentUser)) {
+                            currentButton.setBackground(Color.YELLOW);
+                        } else {
+                            currentButton.setBackground(Color.RED);
+                        }
+                    } else {
+                        currentButton.setBackground(Color.GREEN);
+                    }
+
+                    currentButton.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
+                            if (isReserved(num)) {
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        String.format("Sorry! Seat %d has already been reserved! Can not change prices of reserved seats!", num),
+                                        "Error",
+                                        JOptionPane.ERROR_MESSAGE
+                                );
+
+                                return;
+                            } else {
+                                double currentPrice = getPrice(num);
+                                String input = JOptionPane.showInputDialog(
+                                        null,
+                                        String.format("Current price: $%.1f. Enter New Price:", currentPrice),
+                                        "Change Price",
+                                        JOptionPane.QUESTION_MESSAGE
+                                );
+
+                                if (input == null) {
+                                    JOptionPane.showMessageDialog(
+                                            null,
+                                            "Cancelled changing price",
+                                            "Cancelled Operation",
+                                            JOptionPane.INFORMATION_MESSAGE
+                                    );
+
+                                    return;
+                                }
+
+                                double newPrice = Double.parseDouble(input);
+
+                                setPrice(num, newPrice);
+
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        String.format("Successfully set the price of Seat %d to $%.1f", num, newPrice),
+                                        "Success!",
+                                        JOptionPane.INFORMATION_MESSAGE
+                                );
+                            }
+                        }
+                    });
+
+                    functionContainer.add(currentButton);
+                }
+
+                centerContainer.add(functionContainer, BorderLayout.SOUTH);
+
+                content.revalidate();
+                content.repaint();
+            }
+        });
+
+        changeLayoutButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                topPanel.remove(headline);
+                headline = new JLabel("Change Seating Arrangement");
+                topPanel.add(headline);
+                centerContainer.remove(functionContainer);
+
+                functionContainer = new JPanel();
+                functionContainer.setLayout(new GridLayout(3, 1));
+
+                functionContainer.add(new JLabel(String.format("Columns: (Recommended: 10)", getColumns())));
+                JTextField columnsField = new JTextField(getColumns() + "", 10);
+                functionContainer.add(columnsField);
+
+                JButton submitButton = new JButton("Change Layout");
+                functionContainer.add(submitButton);
+
+                submitButton.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        int newRows;
+                        int newColumns;
+
+                        try {
+                            newColumns = Integer.parseInt(columnsField.getText());
+                        } catch (NumberFormatException nfe) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Please enter a valid integer!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+
+                            return;
+                        }
+
+                        changeLayout(newColumns);
+                    }
+                });
+
+                centerContainer.add(functionContainer, BorderLayout.SOUTH);
+
+                centerContainer.remove(message);
+                message = new JLabel("Change Layout", 0);
+                centerContainer.add(message);
+
+                content.revalidate();
+                content.repaint();
+            }
+        });
+
+        logInButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String username = usernameField.getText();
+                String password = passwordField.getText();
+                if (logIn(username, password)) {
+                    loggedIn = true;
+                    usernameField.setText("");
+                    passwordField.setText("");
+
+                    currentUser = username;
+
+                    if (isAdmin(username)) {
+                        userPanel.add(setPricesButton);
+                        userPanel.add(changeLayoutButton);
+                    } else {
+                        try {
+                            userPanel.remove(setPricesButton);
+                            userPanel.remove(changeLayoutButton);
+                        } catch (Exception ex) {
+                            System.out.println(ex.getMessage());
+                        }
+                    }
+
+                    centerContainer.removeAll();
+
+                    topPanel.remove(headline);
+                    headline = new JLabel(String.format("Welcome, %s! What would you like to do?", username));
+                    topPanel.add(headline);
+                    centerContainer.add(userPanel, BorderLayout.NORTH);
+
+                    message = new JLabel("No Action Selected", 0);
+                    functionContainer = new JPanel();
+                    centerContainer.add(message);
+                    centerContainer.add(functionContainer, BorderLayout.SOUTH);
+
+                    bottomPanel.add(logOutButton);
+                    content.revalidate();
+                    content.repaint();
+
+                } else {
                     JOptionPane.showMessageDialog(
                             null,
-                            "Invalid Input!",
+                            "Invalid Username/Password Combination!",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+        });
+
+        signUpButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String username = usernameField.getText();
+                String password = passwordField.getText();
+
+
+                if (username == null || username.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Username can not be empty!",
                             "Error",
                             JOptionPane.ERROR_MESSAGE
                     );
 
-                    continue;
+                    return;
                 }
 
-                switch (choice) {
-                    case "Reserve a Seat":
-                        writer.println("1");
-                        writer.flush();
+                if (password.length() < 8) {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Password has to be 8 or more characters!",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
 
-                        prompt = reader.readLine();
+                    return;
+                }
 
-                        Integer[] seatNumbers = new Integer[100];
-                        int value = 1;
-                        for (int i = 0; i < 100; i++) {
-                            seatNumbers[i++] = value++;
-                        }
-
-                        Integer seatNumber = (Integer) JOptionPane.showInputDialog(
+                for (int i = 0; i < username.length(); i++) {
+                    if ("_&*()^%$#@!><?/|\\}{[]`~".contains(String.valueOf(username.charAt(i)))) {
+                        JOptionPane.showMessageDialog(
                                 null,
-                                prompt,
-                                "Client",
-                                JOptionPane.QUESTION_MESSAGE,
-                                null,
-                                seatNumbers,
-                                seatNumbers[0]
+                                "Username can not have any special characters!",
+                                "Error",
+                                JOptionPane.ERROR_MESSAGE
                         );
 
-                        if (seatNumber == null) {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "Cancelled reserving seats",
-                                    "Cancelled",
-                                    JOptionPane.INFORMATION_MESSAGE
-                            );
+                        return;
+                    }
+                }
 
-                            writer.println("Cancelled");
-                            writer.flush();
-                            continue;
+                boolean isAdmin = false;
+
+                int ch = JOptionPane.showConfirmDialog(
+                        null,
+                        "Is this account an admin account?",
+                        "Admin Privileges",
+                        JOptionPane.YES_NO_OPTION
+                );
+
+                if (ch == JOptionPane.YES_OPTION) {
+                    isAdmin = true;
+                }
+
+                if(signUp(username, password, isAdmin)) {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Successfully signed up!",
+                            "Success!",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                } else {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Sorry! That username is taken!",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+
+                    return;
+                }
+
+                if (logIn(username, password)) {
+                    loggedIn = true;
+                    usernameField.setText("");
+                    passwordField.setText("");
+
+                    currentUser = username;
+
+                    if (isAdmin(username)) {
+                        userPanel.add(setPricesButton);
+                        userPanel.add(changeLayoutButton);
+                    } else {
+                        try {
+                            userPanel.remove(setPricesButton);
+                            userPanel.remove(changeLayoutButton);
+                        } catch (Exception ex) {
+                            System.out.println(ex.getMessage());
                         }
+                    }
 
-                        writer.println(seatNumber);
-                        writer.flush();
+                    centerContainer.removeAll();
 
-                        String result = reader.readLine();
-                        if (result.equals("Invalid")) {
-                            String message = reader.readLine();
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    message,
-                                    "Error",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
-                        } else {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    result,
-                                    "Client",
-                                    JOptionPane.INFORMATION_MESSAGE
-                            );
-                        }
+                    topPanel.remove(headline);
+                    headline = new JLabel(String.format("Welcome, %s! What would you like to do?", username));
+                    topPanel.add(headline);
+                    centerContainer.add(userPanel, BorderLayout.NORTH);
 
-                        break;
-                    case "Unbook a Seat":
-                        writer.println("2");
-                        writer.flush();
+                    message = new JLabel("No Action Selected", 0);
+                    functionContainer = new JPanel();
+                    centerContainer.add(message);
+                    centerContainer.add(functionContainer, BorderLayout.SOUTH);
 
-                        String next = reader.readLine();
-                        if (next.equals("Invalid")) {
-                            String message = reader.readLine();
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    message,
-                                    "Error",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
-                        } else {
-                            int size = Integer.parseInt(next);
-                            var optionsList = new ArrayList<String>();
+                    bottomPanel.add(logOutButton);
+                    content.revalidate();
+                    content.repaint();
 
-                            for (int i = 0; i < size; i++) {
-                                optionsList.add(reader.readLine());
-                            }
-
-                            Object[] seatsArray = optionsList.toArray();
-                            prompt = reader.readLine();
-
-                            String unbook = (String) JOptionPane.showInputDialog(
-                                    null,
-                                    prompt,
-                                    "Client",
-                                    JOptionPane.QUESTION_MESSAGE,
-                                    null,
-                                    seatsArray,
-                                    seatsArray[0]
-                            );
-
-                            if (unbook == null) {
-                                JOptionPane.showMessageDialog(
-                                        null,
-                                        "Cancelled unbooking seats",
-                                        "Cancelled",
-                                        JOptionPane.INFORMATION_MESSAGE
-                                );
-
-                                writer.println("Cancelled");
-                                writer.flush();
-                                continue;
-                            }
-
-                            writer.println(unbook);
-                            writer.flush();
-
-                            next = reader.readLine();
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    next,
-                                    "Client",
-                                    JOptionPane.INFORMATION_MESSAGE
-                            );
-                        }
-
-                        break;
-                    case "Delete Account":
-                        writer.println("3");
-                        writer.flush();
-
-                        prompt = reader.readLine();
-
-                        String password = JOptionPane.showInputDialog(
-                                null,
-                                prompt,
-                                "Client",
-                                JOptionPane.QUESTION_MESSAGE
-                        );
-
-                        if (password == null) {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "Cancelled deleting account!",
-                                    "Error",
-                                    JOptionPane.INFORMATION_MESSAGE
-                            );
-
-                            writer.println("Cancel");
-                            writer.flush();
-                            continue;
-                        }
-
-                        writer.println(password);
-                        writer.flush();
-
-                        String output = reader.readLine();
-                        if (output.equals("Done")) {
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    "Deleted account successfully!",
-                                    "Client",
-                                    JOptionPane.INFORMATION_MESSAGE
-                            );
-
-                            loggedIn = false;
-                        } else {
-                            String message = reader.readLine();
-                            JOptionPane.showMessageDialog(
-                                    null,
-                                    message,
-                                    "Error",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
-
-                            continue;
-                        }
-
-                        break;
-                    case "See All Seat Bookings":
-                        writer.println("5");
-                        writer.flush();
-                        break;
-                    case "See All Users":
-                        writer.println("6");
-                        writer.flush();
-                        break;
-                    case "Log Out":
-                        loggedIn = false;
-                        break;
+                } else {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Invalid Username/Password Combination!",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
                 }
             }
+        });
+
+        logOutButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                logout();
+                loggedIn = false;
+                currentUser = "None";
+
+                topPanel.remove(headline);
+                headline = new JLabel("Welcome to the Seat Reservation System!");
+                topPanel.add(headline);
+
+                centerPanel.remove(centerContainer);
+                centerContainer.removeAll();
+
+                centerContainer.add(usernameFieldContainer, BorderLayout.NORTH);
+                centerContainer.add(passwordFieldContainer);
+                centerContainer.add(buttonsContainer, BorderLayout.SOUTH);
+
+                centerPanel.add(centerContainer);
+
+                bottomPanel.remove(logOutButton);
+
+                content.revalidate();
+                content.repaint();
+            }
+        });
+
+        centerPanel.add(centerContainer, BorderLayout.NORTH);
+
+
+        content.add(centerPanel);
+        content.add(topPanel, BorderLayout.NORTH);
+        content.add(leftPanel, BorderLayout.WEST);
+        content.add(rightPanel, BorderLayout.EAST);
+        content.add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    public boolean logIn(String username, String password) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("LOG_IN");
+            writer.flush();
+
+            writer.println(String.format("%s|%s", username, password));
+            writer.flush();
+
+            String result = reader.readLine();
+
+            return result.equals("True");
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(
-                    null,
-                    e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            System.out.println(e.getMessage());
+        }
+        return false;
+    }
+
+    public void logout() {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("LOG_OUT");
+            writer.flush();
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public boolean isAdmin(String username) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("IS_ADMIN");
+            writer.flush();
+
+            writer.println(username);
+            writer.flush();
+
+            String result = reader.readLine();
+
+            return result.equals("True");
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return false;
+    }
+
+    public String reservedBy(int seatNumber) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("RESERVED_BY");
+            writer.flush();
+
+            writer.println(seatNumber);
+            writer.flush();
+
+            String result = reader.readLine();
+
+            return result;
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return "";
+    }
+
+    public boolean isReserved(int seatNumber) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("IS_RESERVED");
+            writer.flush();
+
+            writer.println(seatNumber);
+            writer.flush();
+
+            String result = reader.readLine();
+
+            return result.equals("True");
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean setReserved(int seatNumber) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("SET_RESERVED");
+            writer.flush();
+
+            writer.println(seatNumber);
+            writer.flush();
+
+            String result = reader.readLine();
+
+            return result.equals("True");
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return false;
+    }
+
+    public void deleteUser(String username, String password) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("DELETE_USER");
+            writer.flush();
+
+            writer.println(String.format("%s|%s", username, password));
+            writer.flush();
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public int[] getSeats(String username) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("GET_SEATS");
+            writer.flush();
+
+            writer.println(username);
+            writer.flush();
+
+            int size = Integer.parseInt(reader.readLine());
+            int[] seatNumberArray = new int[size];
+            for (int i = 0; i < size; i++) {
+                int currentSeatNumber = Integer.parseInt(reader.readLine());
+                seatNumberArray[i] = currentSeatNumber;
+            }
+
+            return seatNumberArray;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
 
-        JOptionPane.showMessageDialog(
-                null,
-                "Thanks for using the Seat Reservation system!",
-                "Client",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        return new int[]{};
+    }
+
+    public boolean unbook(int seatNumber) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("UNBOOK_SEAT");
+            writer.flush();
+
+            writer.println(seatNumber);
+            writer.flush();
+
+            String result = reader.readLine();
+
+            return result.equals("True");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+
+        return false;
+    }
+
+    public boolean signUp(String username, String password, boolean isAdmin) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("SIGN_UP");
+            writer.flush();
+
+            writer.println(String.format("%s|%s", username, password));
+            writer.flush();
+
+            if (isAdmin) {
+                writer.println(1);
+            } else {
+                writer.println(0);
+            }
+
+            writer.flush();
+
+            int exitCode = Integer.parseInt(reader.readLine());
+
+            return exitCode == 0;
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+
+        return false;
+    }
+
+    public double getPrice(int seatNumber) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("GET_PRICE");
+            writer.flush();
+
+            writer.println(seatNumber);
+            writer.flush();
+
+            double result = Double.parseDouble(reader.readLine());
+
+            return result;
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+
+        return -1;
+    }
+
+    public void setPrice(int seatNumber, double price) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("SET_PRICE");
+            writer.flush();
+
+            writer.println(seatNumber);
+            writer.flush();
+
+            writer.println(price);
+            writer.flush();
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public double getBalance(String username) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("GET_BALANCE");
+            writer.flush();
+
+            writer.println(username);
+            writer.flush();
+
+            double balance = Double.parseDouble(reader.readLine());
+            return balance;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return -1;
+    }
+
+    public void recharge(String username, double toAdd) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("RECHARGE_BALANCE");
+            writer.flush();
+
+            writer.println(username);
+            writer.flush();
+
+            writer.println(toAdd);
+            writer.flush();
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public int getColumns() {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("GET_COLUMNS");
+            writer.flush();
+
+            int columns = Integer.parseInt(reader.readLine());
+            return columns;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+
+        return -1;
+    }
+
+    public void changeLayout(int columns) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("CHANGE_LAYOUT");
+            writer.flush();
+
+            writer.println(columns);
+            writer.flush();
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
     }
 }

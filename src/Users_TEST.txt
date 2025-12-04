@@ -1,3 +1,0 @@
-Username,Password,Admin,Balance
-user1,password123,false,100.0
-admin1,adminpass,true,100.0
