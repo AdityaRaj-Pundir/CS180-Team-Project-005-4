@@ -12,12 +12,9 @@ import java.util.*;
 
 public class Server implements ReservationSystem {
     String currentUser;
-    static final Object SEATS_LOCK = new Object();
-    static final Object USERS_LOCK = new Object();
-    static final Object LAYOUT_LOCK = new Object();
 
     public boolean isReserved(File file, int seatNumber) {
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Read heading (SeatNumber,Price,Reserved,Open,User)
                 String line = bfr.readLine();
@@ -44,7 +41,7 @@ public class Server implements ReservationSystem {
 
     public String getBooking(File file, int seatNumber) {
         // Accessing shared resources (file)
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Read heading (SeatNumber,Price,Reserved,Open,User)
                 String line = bfr.readLine();
@@ -70,7 +67,7 @@ public class Server implements ReservationSystem {
     }
 
     public double getPrice(File file, int seatNumber) {
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Read heading (SeatNumber,Price,Reserved,Open,User)
                 String line = bfr.readLine();
@@ -96,7 +93,7 @@ public class Server implements ReservationSystem {
     }
 
     public double getBalance(File file, String username) {
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Header
                 String line = bfr.readLine();
@@ -122,7 +119,7 @@ public class Server implements ReservationSystem {
     public void setBalance(File file, String username, double toAdd) {
         var listOfLines = new ArrayList<String>();
 
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Header
                 String line = bfr.readLine();
@@ -166,7 +163,7 @@ public class Server implements ReservationSystem {
     }
 
     public boolean isOpen(File file, int seatNumber) {
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Read heading (SeatNumber,Price,Reserved,Open,User)
                 String line = bfr.readLine();
@@ -192,7 +189,7 @@ public class Server implements ReservationSystem {
     }
 
     public boolean isAdmin(File file, String username) {
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Read heading (Username,Password,Admin)
                 String line = bfr.readLine();
@@ -226,7 +223,7 @@ public class Server implements ReservationSystem {
         }
 
         double balance = 0.0;
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             if (!username.equals("None")) {
                 try (var bfr = new BufferedReader(new FileReader(usersFile))) {
                     String line = bfr.readLine();
@@ -247,7 +244,7 @@ public class Server implements ReservationSystem {
             }
         }
 
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(seatsFile))) {
                 // Get header (SeatNumber,Price,Reserved,Open,User)
                 // Adding to new ArrayList so we can rewrite the rest of the data
@@ -261,7 +258,7 @@ public class Server implements ReservationSystem {
             }
         }
 
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             if (!username.equals("None")) {
                 try (var bfr = new BufferedReader(new FileReader(usersFile))) {
                     // Get header (SeatNumber,Price,Reserved,Open,User)
@@ -279,7 +276,7 @@ public class Server implements ReservationSystem {
 
 
         boolean bought = false;
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             // Overwriting
             double spent = 0.0;
             try (var pw = new PrintWriter(new FileWriter(seatsFile, false))) {
@@ -311,7 +308,7 @@ public class Server implements ReservationSystem {
             }
         }
 
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             if (!username.equals("None")) {
                 try (var pw = new PrintWriter(new FileWriter(usersFile, false))) {
                     int rowNum = 0;
@@ -338,7 +335,7 @@ public class Server implements ReservationSystem {
 
     public ArrayList<Integer> getReserved(File file, String username) {
         var seatNumbers = new ArrayList<Integer>();
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Header
                 String line = bfr.readLine();
@@ -361,7 +358,7 @@ public class Server implements ReservationSystem {
 
     public void setOpen(File file, int seatNumber, boolean open) {
         var lines = new ArrayList<String>();
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Get header (SeatNumber,Price,Reserved,Open,User)
                 // Adding to new ArrayList so we can rewrite the rest of the data
@@ -397,7 +394,7 @@ public class Server implements ReservationSystem {
 
     public void setPrice(File file, int seatNumber, double price) {
         var lines = new ArrayList<String>();
-        synchronized (SEATS_LOCK) {
+        synchronized (ReservationSystem.SEATS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Get header (SeatNumber,Price,Reserved,Open,User)
                 // Adding to new ArrayList so we can rewrite the rest of the data
@@ -443,7 +440,7 @@ public class Server implements ReservationSystem {
             throw new RegistrationException(e.getMessage());
         }
 
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var pw = new PrintWriter(new FileWriter(file, true))) {
                 pw.printf("%s,%s,%b,100.0\n", username, password, admin);
             } catch (IOException e) {
@@ -464,7 +461,7 @@ public class Server implements ReservationSystem {
             return;
         }
 
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Get header (SeatNumber,Price,Reserved,Open,User)
                 // Adding to new ArrayList so we can rewrite the rest of the data
@@ -492,7 +489,7 @@ public class Server implements ReservationSystem {
         }
 
         // Overwriting
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var pw = new PrintWriter(new FileWriter(file, false))) {
                 for (String user : users) {
                     pw.println(user);
@@ -510,7 +507,7 @@ public class Server implements ReservationSystem {
             }
         }
 
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(usersFile))) {
                 // Reading in header (User,Password)
                 String line = bfr.readLine();
@@ -534,7 +531,7 @@ public class Server implements ReservationSystem {
     }
 
     public boolean logIn(File file, String username, String password) {
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 // Header <==> Username,Password,Admin
                 String line = bfr.readLine();
@@ -561,7 +558,7 @@ public class Server implements ReservationSystem {
     }
 
     public boolean hasUser(File file, String username) {
-        synchronized (USERS_LOCK) {
+        synchronized (ReservationSystem.USERS_LOCK) {
             try (var bfr = new BufferedReader(new FileReader(file))) {
                 String line = bfr.readLine();
                 while (line != null) {
@@ -582,7 +579,7 @@ public class Server implements ReservationSystem {
     }
 
     public void changeLayout(File file, int columns) {
-        synchronized (LAYOUT_LOCK) {
+        synchronized (ReservationSystem.LAYOUT_LOCK) {
             try {
                 var pw = new PrintWriter(new FileWriter(file));
                 pw.println(String.format("%d", columns));
@@ -594,7 +591,7 @@ public class Server implements ReservationSystem {
     }
 
     public int getColumns(File file) {
-        synchronized (LAYOUT_LOCK) {
+        synchronized (ReservationSystem.LAYOUT_LOCK) {
             try {
                 var bfr = new BufferedReader(new FileReader(file));
                 String line = bfr.readLine();
