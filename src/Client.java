@@ -65,7 +65,7 @@ public class Client implements Runnable {
 
         content.setLayout(new BorderLayout());
 
-        frame.setSize(1080, 720);
+        frame.setExtendedState(Frame.MAXIMIZED_BOTH);
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setVisible(true);
