@@ -65,7 +65,8 @@ public class Client implements Runnable {
 
         content.setLayout(new BorderLayout());
 
-        frame.setExtendedState(Frame.MAXIMIZED_BOTH);
+        frame.setSize(480, 240);
+        frame.setResizable(false);
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setVisible(true);
@@ -113,7 +114,7 @@ public class Client implements Runnable {
 
                 functionContainer = new JPanel();
                 functionContainer.setLayout(new GridLayout(0, getColumns(), 10, 25));
-                for (int i = 0; i < 100; i++) {
+                for (int i = 0; i < 10 * getColumns(); i++) {
                     int num = i + 1;
                     JButton currentButton = new JButton(num + "");
 
@@ -208,7 +209,7 @@ public class Client implements Runnable {
                 int[] seatNumberArray = getSeats(currentUser);
 
                 int count = 0;
-                for (int i = 1; i <= 100; i++) {
+                for (int i = 1; i <= 10 * getColumns(); i++) {
                     JButton unbookSeatsButtons;
                     int index = count;
 
@@ -412,7 +413,7 @@ public class Client implements Runnable {
                                 JOptionPane.QUESTION_MESSAGE
                         );
 
-                        if (input == null) {
+                        if (input == null || input.isEmpty()) {
                             JOptionPane.showMessageDialog(
                                     null,
                                     "Cancelled recharging balance",
@@ -423,7 +424,32 @@ public class Client implements Runnable {
                             return;
                         }
 
-                        double toAdd = Double.parseDouble(input);
+                        double toAdd;
+
+                        try {
+                            toAdd = Double.parseDouble(input);
+                        } catch (NumberFormatException nfe) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Please enter a valid integer!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+
+                            return;
+                        }
+
+                        if (toAdd <= 0) {
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Please enter a non-zero and non-negative number!",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+
+                            return;
+                        }
+
                         recharge(currentUser, toAdd);
 
                         balanceInfo.setText(String.format("Balance: $%.1f", getBalance(currentUser)));
@@ -459,7 +485,7 @@ public class Client implements Runnable {
 
                 functionContainer = new JPanel();
                 functionContainer.setLayout(new GridLayout(0, getColumns(), 10, 25));
-                for (int i = 0; i < 100; i++) {
+                for (int i = 0; i < 10 * getColumns(); i++) {
                     int num = i + 1;
                     JButton currentButton = new JButton(num + "");
 
@@ -497,7 +523,7 @@ public class Client implements Runnable {
                                         JOptionPane.QUESTION_MESSAGE
                                 );
 
-                                if (input == null) {
+                                if (input == null || input.isEmpty()) {
                                     JOptionPane.showMessageDialog(
                                             null,
                                             "Cancelled changing price",
@@ -508,7 +534,30 @@ public class Client implements Runnable {
                                     return;
                                 }
 
-                                double newPrice = Double.parseDouble(input);
+                                double newPrice;
+
+                                try {
+                                    newPrice = Double.parseDouble(input);
+                                } catch (NumberFormatException nfe) {
+                                    JOptionPane.showMessageDialog(
+                                            null,
+                                            "Please enter a valid integer!",
+                                            "Error",
+                                            JOptionPane.ERROR_MESSAGE
+                                    );
+
+                                    return;
+                                }
+                                if (newPrice <= 0) {
+                                    JOptionPane.showMessageDialog(
+                                            null,
+                                            "Please enter a non-zero or non-negative number!",
+                                            "Error",
+                                            JOptionPane.ERROR_MESSAGE
+                                    );
+
+                                    return;
+                                }
 
                                 setPrice(num, newPrice);
 
@@ -543,7 +592,7 @@ public class Client implements Runnable {
                 functionContainer = new JPanel();
                 functionContainer.setLayout(new GridLayout(3, 1));
 
-                functionContainer.add(new JLabel(String.format("Columns: (Recommended: 10)", getColumns())));
+                functionContainer.add(new JLabel(String.format("Columns:", getColumns())));
                 JTextField columnsField = new JTextField(getColumns() + "", 10);
                 functionContainer.add(columnsField);
 
@@ -553,11 +602,21 @@ public class Client implements Runnable {
                 submitButton.addActionListener(new ActionListener() {
                     @Override
                     public void actionPerformed(ActionEvent e) {
-                        int newRows;
                         int newColumns;
 
                         try {
                             newColumns = Integer.parseInt(columnsField.getText());
+
+                            if (newColumns > 15 || newColumns <= 0) {
+                                JOptionPane.showMessageDialog(
+                                        null,
+                                        "Columns must be between 1 and 15! The Cinema does not have enough room for more than 15 columns!",
+                                        "Error",
+                                        JOptionPane.ERROR_MESSAGE
+                                );
+
+                                return;
+                            }
                         } catch (NumberFormatException nfe) {
                             JOptionPane.showMessageDialog(
                                     null,
@@ -595,6 +654,8 @@ public class Client implements Runnable {
                     passwordField.setText("");
 
                     currentUser = username;
+                    frame.setExtendedState(Frame.MAXIMIZED_BOTH);
+                    frame.setLocationRelativeTo(null);
                     frame.setTitle(String.format("Welcome back, %s!", currentUser));
 
                     if (isAdmin(username)) {
@@ -715,6 +776,8 @@ public class Client implements Runnable {
                     passwordField.setText("");
 
                     currentUser = username;
+                    frame.setExtendedState(Frame.MAXIMIZED_BOTH);
+                    frame.setLocationRelativeTo(null);
                     frame.setTitle(String.format("Welcome, %s!", currentUser));
 
                     if (isAdmin(username)) {
@@ -762,6 +825,8 @@ public class Client implements Runnable {
                 logout();
                 loggedIn = false;
                 currentUser = "None";
+                frame.setSize(480, 240);
+                frame.setLocationRelativeTo(null);
                 frame.setTitle("Seat Reservation System");
 
                 topPanel.remove(headline);
