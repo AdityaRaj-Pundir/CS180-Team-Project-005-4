@@ -621,8 +621,50 @@ public class Server implements ReservationSystem {
         ) {
             while (true) {
                 socket = serverSocket.accept();
-                writer = new PrintWriter(socket.getOutputStream());
-                reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+
+                ClientHandler clientHandler = new ClientHandler(
+                        server,
+                        socket,
+                        usersFile,
+                        seatsFile,
+                        layoutFile
+                );
+
+                Thread clientThread = new Thread(clientHandler);
+                clientThread.start();
+
+            }
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    static class ClientHandler implements Runnable {
+        Server server;
+        Socket socket;
+        File usersFile;
+        File seatsFile;
+        File layoutFile;
+
+        public ClientHandler(
+                Server server,
+                Socket socket,
+                File usersFile,
+                File seatsFile,
+                File layoutFile
+        ) {
+            this.server = server;
+            this.socket = socket;
+            this.usersFile = usersFile;
+            this.seatsFile = seatsFile;
+            this.layoutFile = layoutFile;
+        }
+
+
+        public void run() {
+            try {
+                PrintWriter writer = new PrintWriter(socket.getOutputStream());
+                BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
                 String command = reader.readLine();
                 switch (command) {
@@ -764,15 +806,7 @@ public class Server implements ReservationSystem {
 
                         server.changeLayout(layoutFile, columns);
                 }
-            }
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        } finally {
-            try {
-                if (socket != null) socket.close();
-                if (writer != null) writer.close();
-                if (reader != null) reader.close();
-            } catch (IOException e) {
+            } catch (Exception e) {
                 System.out.println(e.getMessage());
             }
         }
