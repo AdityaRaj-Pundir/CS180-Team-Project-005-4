@@ -334,6 +334,10 @@ public class Client implements Runnable {
 
                                 currentUser = "None";
 
+                                frame.setTitle("Seat Reservation System");
+                                frame.setSize(480, 240);
+                                frame.setLocationRelativeTo(null);
+
                                 topPanel.remove(headline);
                                 headline = new JLabel("Welcome to the Seat Reservation System!");
                                 topPanel.add(headline);
