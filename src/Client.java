@@ -14,6 +14,7 @@ import java.io.*;
 
 public class Client implements Runnable {
     String currentUser = "None";
+    int currentDay;
     boolean loggedIn;
 
 
@@ -28,6 +29,7 @@ public class Client implements Runnable {
     JButton accountInfoButton;
     JButton setPricesButton;
     JButton changeLayoutButton;
+    JButton changeDayButton;
 
     JLabel headline;
     JLabel message;
@@ -50,6 +52,7 @@ public class Client implements Runnable {
         accountInfoButton = new JButton("Account Information");
         changeLayoutButton = new JButton("Change Seat Arrangement");
         message = new JLabel("No actions chosen", 0);
+        changeDayButton = new JButton("Change Day");
 
         usernameField = new JTextField("", 10);
         passwordField = new JTextField("", 10);
@@ -99,6 +102,9 @@ public class Client implements Runnable {
         JPanel userPanel = new JPanel();
         userPanel.add(reserveButton);
 
+        currentDay = getDay();
+        changeDay(currentDay, currentDay);
+
         reserveButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -113,7 +119,9 @@ public class Client implements Runnable {
                 centerContainer.add(message);
 
                 functionContainer = new JPanel();
-                functionContainer.setLayout(new GridLayout(0, getColumns(), 10, 25));
+                functionContainer.setLayout(new GridLayout(2,1, 0, 30));
+                JPanel seatGridContainer = new JPanel();
+                seatGridContainer.setLayout(new GridLayout(0, getColumns(), 10, 25));
                 for (int i = 0; i < 10 * getColumns(); i++) {
                     int num = i + 1;
                     JButton currentButton = new JButton(num + "");
@@ -184,9 +192,29 @@ public class Client implements Runnable {
                         }
                     });
 
-                    functionContainer.add(currentButton);
+                    seatGridContainer.add(currentButton);
                 }
 
+                functionContainer.add(seatGridContainer);
+                JPanel changeDayContainer = new JPanel();
+                changeDayContainer.setLayout(new GridLayout(2, 1, 0, 10));
+
+                String day = switch (currentDay) {
+                    case 0 -> "Monday";
+                    case 1 -> "Tuesday";
+                    case 2 -> "Wednesday";
+                    case 3 -> "Thursday";
+                    case 4 -> "Friday";
+                    case 5 -> "Saturday";
+                    case 6 -> "Sunday";
+                    default -> "";
+                };
+
+                changeDayContainer.add(new JLabel(String.format("Currently viewing bookings for %s.", day), 0));
+                JPanel changeDayButtonContainer = new JPanel();
+                changeDayButtonContainer.add(changeDayButton);
+                changeDayContainer.add(changeDayButtonContainer);
+                functionContainer.add(changeDayContainer);
                 centerContainer.add(functionContainer, BorderLayout.SOUTH);
 
                 content.revalidate();
@@ -205,7 +233,8 @@ public class Client implements Runnable {
                 centerContainer.remove(message);
                 centerContainer.remove(functionContainer);
 
-                functionContainer = new JPanel(new GridLayout(0, getColumns(), 10, 25));
+                functionContainer = new JPanel(new GridLayout(2, 1, 0, 30));
+                JPanel seatGridContainer = new JPanel(new GridLayout(0, getColumns(), 10, 25));
                 int[] seatNumberArray = getSeats(currentUser);
 
                 int count = 0;
@@ -276,9 +305,29 @@ public class Client implements Runnable {
                         }
                     });
 
-                    functionContainer.add(unbookSeatsButtons);
+                    seatGridContainer.add(unbookSeatsButtons);
                 }
 
+                functionContainer.add(seatGridContainer);
+                JPanel changeDayContainer = new JPanel();
+                changeDayContainer.setLayout(new GridLayout(2, 1, 0, 10));
+
+                String day = switch (currentDay) {
+                    case 0 -> "Monday";
+                    case 1 -> "Tuesday";
+                    case 2 -> "Wednesday";
+                    case 3 -> "Thursday";
+                    case 4 -> "Friday";
+                    case 5 -> "Saturday";
+                    case 6 -> "Sunday";
+                    default -> "";
+                };
+
+                changeDayContainer.add(new JLabel(String.format("Currently viewing bookings for %s.", day), 0));
+                JPanel changeDayButtonContainer = new JPanel();
+                changeDayButtonContainer.add(changeDayButton);
+                changeDayContainer.add(changeDayButtonContainer);
+                functionContainer.add(changeDayContainer);
                 centerContainer.add(functionContainer, BorderLayout.SOUTH);
 
                 message = new JLabel("(---------------------------------------" +
@@ -827,6 +876,10 @@ public class Client implements Runnable {
             @Override
             public void actionPerformed(ActionEvent e) {
                 logout();
+
+                changeDay(currentDay, 0);
+                currentDay = 0;
+
                 loggedIn = false;
                 currentUser = "None";
                 frame.setSize(480, 240);
@@ -850,6 +903,49 @@ public class Client implements Runnable {
 
                 content.revalidate();
                 content.repaint();
+            }
+        });
+
+        changeDayButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
+
+                String dayChoice = (String) JOptionPane.showInputDialog(
+                        null,
+                        "Choose a Day:",
+                        "Choose a Day of the Week",
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        days,
+                        days[currentDay]
+                );
+                
+                if (dayChoice == null || dayChoice.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Cancelled changing day",
+                            "Cancelled Operation",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                    
+                    return;
+                }
+
+                int tempDay = currentDay;
+                currentDay = switch (dayChoice) {
+                    case "Monday" -> 0;
+                    case "Tuesday" -> 1;
+                    case "Wednesday" -> 2;
+                    case "Thursday" -> 3;
+                    case "Friday" -> 4;
+                    case "Saturday" -> 5;
+                    case "Sunday" -> 6;
+                    default -> -1;
+                };
+
+                changeDay(tempDay, currentDay);
+                reserveButton.doClick();
             }
         });
 
@@ -1196,5 +1292,42 @@ public class Client implements Runnable {
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    public void changeDay(int currentDay, int newDay) {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("CHANGE_DAY");
+            writer.flush();
+
+            writer.println(currentDay);
+            writer.flush();
+
+            writer.println(newDay);
+            writer.flush();
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public int getDay() {
+        try (
+                var socket = new Socket("localhost", 4242);
+                var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                var writer = new PrintWriter(socket.getOutputStream());
+        ) {
+            writer.println("GET_DAY");
+            writer.flush();
+
+            int currentDay = Integer.parseInt(reader.readLine());
+            return currentDay;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+
+        return 0;
     }
 }

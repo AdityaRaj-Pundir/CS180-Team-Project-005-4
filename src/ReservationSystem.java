@@ -14,6 +14,7 @@ public interface ReservationSystem {
     Object SEATS_LOCK = new Object();
     Object USERS_LOCK = new Object();
     Object LAYOUT_LOCK = new Object();
+    Object CALENDAR_LOCK = new Object();
 
     // Checking if a seat is already reserved
     boolean isReserved(File file, int seatNumber);
@@ -80,4 +81,10 @@ public interface ReservationSystem {
 
     // Get number of columns in seat grid layout
     int getColumns(File file);
+
+    // Change day the user is looking at
+    void changeDay(File seatsFile, File calendarFile, int currentDay, int newDay);
+
+    // Get the current day
+    int getDay(File file);
 }

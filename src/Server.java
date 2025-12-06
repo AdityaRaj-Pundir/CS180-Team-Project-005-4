@@ -498,6 +498,41 @@ public class Server implements ReservationSystem {
                 System.out.println(e.getMessage());
             }
         }
+
+        synchronized (ReservationSystem.CALENDAR_LOCK) {
+            try (var bfr = new BufferedReader(new FileReader(new File("src/Database/Calendar.txt")));
+                 var pw = new PrintWriter(new FileWriter(new File("src/Database/Calendar.txt")))) {
+                String line = bfr.readLine();
+                var updated = new ArrayList<String>();
+
+                updated.add(line);
+                line = bfr.readLine(); // Skips header
+
+
+                while (line != null) {
+                    String[] data = line.split(",");
+                    for (int i = 0; i < data.length; i++) {
+                        if (data[i].contains(username)) {
+                            data[i] = "false|None";
+                        }
+                    }
+
+                    String toAdd = "";
+                    for (String record : data) {
+                        toAdd += record + ",";
+                    }
+
+                    toAdd = toAdd.substring(0, toAdd.length() - 1);
+                    updated.add(line);
+                }
+
+                for (String data : updated) {
+                    pw.println(data);
+                }
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 
     public boolean isValidUsername(File usersFile, String username) throws RegistrationException {
@@ -606,15 +641,148 @@ public class Server implements ReservationSystem {
         return -1;
     }
 
+    public void changeDay(File seatsFile, File calendarFile, int currentDay, int newDay) {
+        String[] reserved = new String[0];
+        String currentDayReserved = "";
+
+        synchronized (ReservationSystem.SEATS_LOCK) {
+            try {
+                var bfr = new BufferedReader(new FileReader(seatsFile));
+                String line = bfr.readLine();
+                line = bfr.readLine(); // Ignoring header
+
+                while (line != null) {
+                    String[] data = line.split(",");
+                    currentDayReserved += data[2] + "|" + data[4] + ",";
+                    line = bfr.readLine();
+                }
+
+                currentDayReserved = currentDayReserved.substring(0, currentDayReserved.length() - 1);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        synchronized (ReservationSystem.CALENDAR_LOCK) {
+            try {
+                var bfr = new BufferedReader(new FileReader(calendarFile));
+                String line = bfr.readLine();
+
+                var days = new ArrayList<String>();
+
+                while (line != null) {
+                    days.add(line);
+                    line = bfr.readLine();
+                }
+
+                var pw = new PrintWriter(new FileWriter(calendarFile));
+
+                int index = -1;
+                for (String day : days) {
+                    if (index++ == currentDay) {
+                        pw.println(currentDayReserved);
+                        continue;
+                    }
+                    pw.println(day);
+                    pw.flush();
+                }
+
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        synchronized (ReservationSystem.CALENDAR_LOCK) {
+            try {
+                var bfr = new BufferedReader(new FileReader(calendarFile));
+                String line = bfr.readLine();
+                line = bfr.readLine(); // Skip header
+
+                var lines = new ArrayList<String>();
+
+                while (line != null) {
+                    lines.add(line);
+                    line = bfr.readLine();
+                }
+
+                var pw = new PrintWriter(new FileWriter(calendarFile));
+                pw.println(newDay);
+
+                for (String day : lines) {
+                    pw.println(day);
+                }
+
+                pw.close();
+
+                String requested = lines.get(newDay);
+                reserved = requested.split(",");
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        synchronized (SEATS_LOCK) {
+            try {
+                var bfr = new BufferedReader(new FileReader(seatsFile));
+                String line = bfr.readLine();
+
+                var seats = new ArrayList<String>();
+
+                while (line != null) {
+                    seats.add(line);
+                    line = bfr.readLine();
+                }
+
+                var pw = new PrintWriter(new FileWriter(seatsFile));
+                for (String seat : seats) {
+                    String[] data = seat.split(",");
+
+                    int index;
+                    try {
+                        index = Integer.parseInt(data[0]) - 1;
+                    } catch (NumberFormatException e) {
+                        pw.println(seat);
+                        continue;
+                    }
+                    pw.println(String.format(
+                            "%s,%s,%s,%s,%s",
+                            data[0],
+                            data[1],
+                            reserved[index].split("\\|")[0],
+                            data[3],
+                            reserved[index].split("\\|")[1]
+                    ));
+                }
+
+                pw.close();
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    public int getDay(File file) {
+        try {
+            var bfr = new BufferedReader(new FileReader(file));
+            String line = bfr.readLine();
+
+            int day = Integer.parseInt(line);
+            return day;
+        }  catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+
+        return 0;
+    }
+
     public static void main(String[] args) {
         File seatsFile = new File("src/Database/Seats.txt");
         File usersFile = new File("src/Database/Users.txt");
         File layoutFile = new File("src/Database/Layout.txt");
+        File calendarFile = new File("src/Database/Calendar.txt");
         var server = new Server();
 
         Socket socket = null;
-        PrintWriter writer = null;
-        BufferedReader reader = null;
 
         try (
                 var serverSocket = new ServerSocket(4242);
@@ -627,7 +795,8 @@ public class Server implements ReservationSystem {
                         socket,
                         usersFile,
                         seatsFile,
-                        layoutFile
+                        layoutFile,
+                        calendarFile
                 );
 
                 Thread clientThread = new Thread(clientHandler);
@@ -645,19 +814,22 @@ public class Server implements ReservationSystem {
         File usersFile;
         File seatsFile;
         File layoutFile;
+        File calendarFile;
 
         public ClientHandler(
                 Server server,
                 Socket socket,
                 File usersFile,
                 File seatsFile,
-                File layoutFile
+                File layoutFile,
+                File calendarFile
         ) {
             this.server = server;
             this.socket = socket;
             this.usersFile = usersFile;
             this.seatsFile = seatsFile;
             this.layoutFile = layoutFile;
+            this.calendarFile = calendarFile;
         }
 
 
@@ -805,6 +977,19 @@ public class Server implements ReservationSystem {
                         int columns = Integer.parseInt(reader.readLine());
 
                         server.changeLayout(layoutFile, columns);
+                        break;
+                    case "CHANGE_DAY":
+                        int currentDay = Integer.parseInt(reader.readLine());
+                        int newDay = Integer.parseInt(reader.readLine());
+
+                        server.changeDay(seatsFile, calendarFile, currentDay, newDay);
+                        break;
+                    case "GET_DAY":
+                        int day = server.getDay(calendarFile);
+                        writer.println(day);
+                        writer.flush();
+
+                        break;
                 }
             } catch (Exception e) {
                 System.out.println(e.getMessage());
