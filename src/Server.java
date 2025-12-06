@@ -500,14 +500,12 @@ public class Server implements ReservationSystem {
         }
 
         synchronized (ReservationSystem.CALENDAR_LOCK) {
-            try (var bfr = new BufferedReader(new FileReader(new File("src/Database/Calendar.txt")));
-                 var pw = new PrintWriter(new FileWriter(new File("src/Database/Calendar.txt")))) {
+            try (var bfr = new BufferedReader(new FileReader(new File("src/Database/Calendar.txt")))) {
                 String line = bfr.readLine();
                 var updated = new ArrayList<String>();
 
                 updated.add(line);
                 line = bfr.readLine(); // Skips header
-
 
                 while (line != null) {
                     String[] data = line.split(",");
@@ -523,11 +521,15 @@ public class Server implements ReservationSystem {
                     }
 
                     toAdd = toAdd.substring(0, toAdd.length() - 1);
-                    updated.add(line);
+                    updated.add(toAdd);
+                    line = bfr.readLine();
                 }
+
+                var pw = new PrintWriter(new FileWriter(new File("src/Database/Calendar.txt")));
 
                 for (String data : updated) {
                     pw.println(data);
+                    pw.flush();
                 }
             } catch (IOException e) {
                 System.out.println(e.getMessage());

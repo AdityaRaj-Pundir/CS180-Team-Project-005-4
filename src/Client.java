@@ -379,6 +379,8 @@ public class Client implements Runnable {
                                 );
 
                                 logout();
+                                changeDay(currentDay, 0);
+                                currentDay = 0;
                                 loggedIn = false;
 
                                 currentUser = "None";
@@ -702,6 +704,10 @@ public class Client implements Runnable {
                 String username = usernameField.getText();
                 String password = passwordField.getText();
                 if (logIn(username, password)) {
+                    if (currentDay != 0) {
+                        changeDay(currentDay, 0);
+                        currentDay = 0;
+                    }
                     loggedIn = true;
                     usernameField.setText("");
                     passwordField.setText("");
@@ -824,6 +830,10 @@ public class Client implements Runnable {
                 }
 
                 if (logIn(username, password)) {
+                    if (currentDay != 0) {
+                        changeDay(currentDay, 0);
+                        currentDay = 0;
+                    }
                     loggedIn = true;
                     usernameField.setText("");
                     passwordField.setText("");
@@ -875,10 +885,11 @@ public class Client implements Runnable {
         logOutButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                if (currentDay != 0) {
+                    changeDay(currentDay, 0);
+                    currentDay = 0;
+                }
                 logout();
-
-                changeDay(currentDay, 0);
-                currentDay = 0;
 
                 loggedIn = false;
                 currentUser = "None";
@@ -909,7 +920,7 @@ public class Client implements Runnable {
         changeDayButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
+                String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
 
                 String dayChoice = (String) JOptionPane.showInputDialog(
                         null,
