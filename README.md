@@ -259,7 +259,7 @@ For Phase 3, we have addressed the following requirements:
 
 - [x] Account deletion
 
-- [ ] Ability to select a day for the reservation
+- [x] Ability to select a day for the reservation
 
 - [ ] Ability to select a time for the reservation
 
@@ -291,7 +291,7 @@ For Phase 3, we have addressed the following requirements:
 
 - [x] Interaction can be through the chart itself or a separate drop down style menu.
 
-- [ ] Users should be able to schedule out up to 7 days.
+- [x] Users should be able to schedule out up to 7 days.
 
 ## Teams of 5 additional requirements:
 

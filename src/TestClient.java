@@ -35,5 +35,6 @@ public class TestClient {
         assertNotNull(c.usernameField);
         assertNotNull(c.passwordField);
         assertNotNull(c.functionContainer);
+        assertNotNull(c.changeDayButton);
     }
 }
