@@ -119,7 +119,7 @@ public class Client implements Runnable {
                 centerContainer.add(message);
 
                 functionContainer = new JPanel();
-                functionContainer.setLayout(new GridLayout(2,1, 0, 30));
+                functionContainer.setLayout(new GridLayout(2, 1, 0, 30));
                 JPanel seatGridContainer = new JPanel();
                 seatGridContainer.setLayout(new GridLayout(0, getColumns(), 10, 25));
                 for (int i = 0; i < 10 * getColumns(); i++) {
@@ -563,7 +563,8 @@ public class Client implements Runnable {
                             if (isReserved(num)) {
                                 JOptionPane.showMessageDialog(
                                         null,
-                                        String.format("Sorry! Seat %d has already been reserved! Can not change prices of reserved seats!", num),
+                                        String.format("Sorry! Seat %d has already been reserved! " +
+                                                "Can not change prices of reserved seats!", num),
                                         "Error",
                                         JOptionPane.ERROR_MESSAGE
                                 );
@@ -665,7 +666,8 @@ public class Client implements Runnable {
                             if (newColumns > 15 || newColumns <= 0) {
                                 JOptionPane.showMessageDialog(
                                         null,
-                                        "Columns must be between 1 and 15! The Cinema does not have enough room for more than 15 columns!",
+                                        "Columns must be between 1 and 15! " +
+                                                "The Cinema does not have enough room for more than 15 columns!",
                                         "Error",
                                         JOptionPane.ERROR_MESSAGE
                                 );
@@ -931,7 +933,7 @@ public class Client implements Runnable {
                         days,
                         days[currentDay]
                 );
-                
+
                 if (dayChoice == null || dayChoice.isEmpty()) {
                     JOptionPane.showMessageDialog(
                             null,
@@ -939,7 +941,7 @@ public class Client implements Runnable {
                             "Cancelled Operation",
                             JOptionPane.INFORMATION_MESSAGE
                     );
-                    
+
                     return;
                 }
 
@@ -1305,7 +1307,7 @@ public class Client implements Runnable {
         }
     }
 
-    public void changeDay(int currentDay, int newDay) {
+    public void changeDay(int currDay, int newDay) {
         try (
                 var socket = new Socket("localhost", 4242);
                 var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -1314,7 +1316,7 @@ public class Client implements Runnable {
             writer.println("CHANGE_DAY");
             writer.flush();
 
-            writer.println(currentDay);
+            writer.println(currDay);
             writer.flush();
 
             writer.println(newDay);
@@ -1333,8 +1335,8 @@ public class Client implements Runnable {
             writer.println("GET_DAY");
             writer.flush();
 
-            int currentDay = Integer.parseInt(reader.readLine());
-            return currentDay;
+            int currDay = Integer.parseInt(reader.readLine());
+            return currDay;
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }

@@ -810,6 +810,15 @@ public class Server implements ReservationSystem {
         }
     }
 
+    /**
+     * CS 180000 - Team Project
+     * Client Handler
+     * Communicates with a client once it connects to the server socket
+     *
+     * @author Aditya Raj Pundir, Advait Bharathulwar, Sreevar Rao Patiyara, Ryan Hutchek, Majed Alkhouri
+     * @version 7 December 2025
+     */
+
     static class ClientHandler implements Runnable {
         Server server;
         Socket socket;
