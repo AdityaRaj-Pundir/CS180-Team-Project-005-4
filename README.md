@@ -5,8 +5,11 @@
 - Sreevar Rao Patiyara
 - Ryan Hutchek
 - Majed Alkhouri
+<details>
+<summary><b>Phase 1</b></summary>
 
 # Phase 1
+
 - **Topic Chosen**: Concert/Event Ticket Sales
 
 ### Option 1: Reservation Manager (Static seating arrangement)
@@ -24,54 +27,10 @@ For Phase 1, we have addressed the following requirements:
 
 - [x] Account deletion
 
-- [ ] Ability to select a day for the reservation
-
-- [ ] Ability to select a time for the reservation
-
-- [ ] Ability to view all open seats at the given time
-
-- [ ] Ability to book varying party sizes
-
-- [ ] View pricing - if applicable
-
 - [x] Cancel reservations
-
-- [ ] Server side (management) features
-
-- [ ] Set hours of operation
-
-- [ ] Set seating arrangement
-
-- [ ] Lock out sections for special events
-
-- [ ] For applications such as ticket sales - the server side should be able to set prices.
-
-- [ ] Prices should be allowed to be variable - such as for preferred seating
 
 - [x] Payment processing
 
-- [ ] For applications such as ticket sales - the USER should be able to checkout
-
-- [ ] Client should display a seating chart
-
-- [ ] Interaction can be through the chart itself or a separate drop down style menu.
-
-- [ ] Users should be able to schedule out up to 7 days.
-
-## Teams of 5 additional requirements:
-
-### Real time tracking
-- [ ] Time should progress in real time as the server is running, limiting what can be booked by users
-### Variable pricing
-- [ ] If applicable prices can change as time passes or as demand increases
-
-- [ ] Full interactable visual display of reservation area.
-
-- [ ] User can click on tables/seats to make reservation.
-
-- [ ] Users can make multiple bookings
-
-- [ ] Users can schedule out up to 3 months
 ## Interfaces
 We used interfaces to help implement our helper methods in the Seat Reservation class.
 
@@ -95,8 +54,13 @@ We used text files (Users.txt, Seats.txt) to store and access data.
 Files:
 * **Users.txt**: Holds the username, password, admin status, and balance of each user
 * **Seats.txt**: Holds the seat number, price, reservation status, open time slot, and the username of the user that booked the seat
+</details>
+
+<details>
+<summary><b>Phase 2</b></summary>
 
 # Phase 2
+
 For Phase 2, we changed most of our methods to receive and display input/output using simple GUIs instead of the terminal. This will be modified in later phases to accomodate complex GUIs.
 
 ## Instructions
@@ -185,55 +149,19 @@ For Phase 2, we have addressed the following requirements:
 
 - [x] Account deletion
 
-- [ ] Ability to select a day for the reservation
-
-- [ ] Ability to select a time for the reservation
-
-- [ ] Ability to view all open seats at the given time
-
-- [ ] Ability to book varying party sizes
-
-- [ ] View pricing - if applicable
-
 - [x] Cancel reservations
 
 - [x] Server side (management) features
-
-- [ ] Set hours of operation
-
-- [ ] Set seating arrangement
-
-- [ ] Lock out sections for special events
-
-- [ ] For applications such as ticket sales - the server side should be able to set prices.
-
-- [ ] Prices should be allowed to be variable - such as for preferred seating
 
 - [x] Payment processing
 
 - [x] For applications such as ticket sales - the USER should be able to checkout
 
-- [ ] Client should display a seating chart
+</details>
 
-- [x] Interaction can be through the chart itself or a separate drop down style menu.
-
-- [ ] Users should be able to schedule out up to 7 days.
-
-## Teams of 5 additional requirements:
-
-### Real time tracking
-- [ ] Time should progress in real time as the server is running, limiting what can be booked by users
-### Variable pricing
-- [ ] If applicable prices can change as time passes or as demand increases
-
-- [ ] Full interactable visual display of reservation area.
-
-- [ ] User can click on tables/seats to make reservation.
-
-- [x] Users can make multiple bookings
-
-- [ ] Users can schedule out up to 3 months
-
+<details open>
+<summary><b>Phase 3</b></summary>
+ 
 # Phase 3
 For phase 3, we updated all our methods to switch from using simple GUIs to complex GUIs.
 
@@ -246,7 +174,12 @@ Shows a GUI to the user and takes in input from the user. Communicates with the 
 ### Server
 **Implemented Interface(s):** ReservationSystem
 
-Handles communication between the Client-side GUI and the database. No communication happens directly between the Client-side GUI and the database.
+Handles communication between the Client-side GUI and the database. No communication happens directly between the Client-side GUI and the database. The file also holds a nested class (ClientHandler.java).
+
+### Client Handler
+**Imlpemented Interface(s):** Runnable
+
+Nested class declared in Server.java, handles responses from clients when they connect to the server socket.
 
 ### Functionality requirements:
 For Phase 3, we have addressed the following requirements:
@@ -261,8 +194,6 @@ For Phase 3, we have addressed the following requirements:
 
 - [x] Ability to select a day for the reservation
 
-- [ ] Ability to select a time for the reservation
-
 - [x] Ability to view all open seats at the given time
 
 - [x] Ability to book varying party sizes
@@ -273,11 +204,7 @@ For Phase 3, we have addressed the following requirements:
 
 - [x] Server side (management) features
 
-- [ ] Set hours of operation
-
 - [x] Set seating arrangement
-
-- [ ] Lock out sections for special events
 
 - [x] For applications such as ticket sales - the server side should be able to set prices.
 
@@ -293,17 +220,106 @@ For Phase 3, we have addressed the following requirements:
 
 - [x] Users should be able to schedule out up to 7 days.
 
-## Teams of 5 additional requirements:
-
-### Real time tracking
-- [ ] Time should progress in real time as the server is running, limiting what can be booked by users
-### Variable pricing
-- [ ] If applicable prices can change as time passes or as demand increases
-
 - [x] Full interactable visual display of reservation area.
 
 - [x] User can click on tables/seats to make reservation.
 
 - [x] Users can make multiple bookings
 
-- [ ] Users can schedule out up to 3 months
+## Complex GUI (Project Demonstration)
+
+### Instructions to Run:
+Compile and run Client.java and Server.java (in any order).
+
+![Log In/Sign Up](images/Welcome!.png)
+
+To proceed, enter your credentials and sign up or log in. The window should automatically resize itself to fill your screen and should now greet you with a page that looks like this (if your account is an admin account):
+
+![Welcome Screen](images/WelcomeLoggedIn.png)
+
+If you log in with a non-admin account, the options shown will not include “Set Seat Prices” and “Change Seat Arrangement”. 
+
+### Reserve a Seat
+Clicking on the “Reserve a Seat” button shows a chart that displays where the Movie Screen is, and a grid that shows where each seat is. 
+
+![Seat Grid](images/ReserveSeats1.png)
+
+The seats colored green are open and can be reserved. Those colored yellow are seats that have been booked by the current user, whereas those colored red are seats that have been booked by other users.
+
+To reserve a seat, click on the button that represents that seat number. Once you click the button, a modal should pop up that looks like this:
+
+![Modal](images/ReserveSeats2.png)
+
+Each seat has a different price, determined by how close the seat is to the center of the grid (simulating how prices of seats in real-life cinemas vary). The price of a seat can also explicitly be changed by an admin (as shown later in the demonstration).
+
+Once you have reserved a seat, the chart should be updated, and the price of the seat will be deducted from your balance. If you try to book a seat that costs more than the balance you currently have, the server returns an error code, which the client displays as a modal.
+
+![Error Modal](images/ReserveSeats3.png)
+
+Once you have booked the seats you want, the screen should look something like this:
+
+![Seat Grid](images/ReserveSeats4.png)
+
+Here is how it would look with a different account:
+
+![Seat Grid](images/ReserveSeats5.png)
+
+### Unbook a Seat
+
+Once you click on this button, the seats grid grays out for seats you have not reserved (Only the seats colored yellow will remain). The grid should look like this:
+
+![Unbook Seat Grid](images/ReserveSeats6.png)
+
+To unbook a seat, click on the button representing the seat you would like to unbook. 
+
+### Change Day
+
+The user can view bookings for every day of the current week. To do this, click on the “Change Day” button. A modal should appear, asking you to choose the day you want to switch to.
+ 
+![Modal](images/ChangeDay1.png)
+
+Once you choose a day, the seat grid should update to show you the booking status for that day.
+
+### Delete Account
+
+![Delete Screen](images/Delete.png)
+
+To delete an account, the user must enter their password and confirm their action. If the password is incorrect, the server returns an error code and the client displays an error modal.
+
+### Account Information
+
+The account information page shows the user their username and current account balance. It also gives the user the option to recharge their balance.
+
+![Account Info Screen](images/AccInfo.png)
+
+To add money to a user's account, they must enter the required amount in an input modal.
+
+![Balance Input Modal](images/AccInfo2.png)
+
+There is no limit to how much money a user can add in a single transaction, but they can only input non-zero and non-negative numbers.
+
+## Set Seat Prices (Admin Only)
+
+Admin accounts have the additional option to set seat prices to a price they desire (non-zero and non-negative). Clicking on the button that represents the seat they wish to change the price of should show a modal like this:
+
+![Seat Prices Screen](images/SetPrices1.png)
+
+Inputting nothing cancels the operation, and inputting a zero or a negative number would show an error modal.
+
+![Input Modal](images/SetPrices2.png)
+
+## Change Seat Arrangement (Admin Only)
+
+When clicking this button, a screen should appear that prompts the user for the number of columns they want the seat grid to have.
+
+![Change Layout Screen](images/ChangeLayout1.png)
+
+For an input of 12 columns, the seating grid would look like this:
+
+![New Layout](images/ChangeLayout2.png)
+
+## Log Out
+
+Logging out redirects the user to the Log In/Sign Up page, where they can then log in with a different account or sign up again.
+
+</details>
